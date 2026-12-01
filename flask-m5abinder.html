@@ -1,0 +1,2783 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="m5a-binder-build" content="b241605d3492">
+<title>CTS-285 &mdash; Module 5A Binder</title>
+<style>
+:root{--ink:#1f2933;--muted:#52606d;--hair:#dfe3e8;--paper:#ffffff;--page:#f5f6f7;--bar:#0a0a0a;--gold:#f0b82d;--link:#0b5cad}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--page)}
+header{background:var(--bar);color:#fff;border-left:12px solid var(--gold);padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0} header small{color:#b1b3b6}
+header button{margin-left:auto}
+.wrap{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 56px)}
+nav{background:var(--paper);border-right:1px solid var(--hair);padding:12px 0;overflow:auto}
+nav h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 16px 6px}
+nav a{display:block;padding:6px 16px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a.on{background:#eef1f4;border-left:4px solid var(--gold);padding-left:12px}
+nav a.flag::after{content:" \2691";color:#b42318}
+main{padding:20px;min-width:0}
+.meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.meta code{font-size:13px;color:var(--muted)}
+.view{background:var(--paper);border:1px solid var(--hair)}
+.canvas{padding:24px;max-width:960px}
+iframe{width:100%;height:78vh;border:0;display:block}
+pre{margin:0;padding:16px;overflow:auto;white-space:pre-wrap;font-size:14px;line-height:1.5}
+pre.code{background:#111827;color:#f9fafb} h3{margin:0;padding:10px 16px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace;background:#eef1f4}
+.notes{margin-top:16px;display:grid;gap:8px} textarea{width:100%;min-height:90px;font:inherit;padding:8px}
+button{font:inherit;padding:6px 12px;border:1px solid #9aa5b1;border-radius:4px;background:#fff;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+dialog{width:min(900px,95vw)} dialog textarea{min-height:50vh}
+@media (max-width:760px){.wrap{grid-template-columns:1fr} nav{border-right:0;border-bottom:1px solid var(--hair)}}
+</style></head><body>
+<header><h1>Module 5A Binder</h1><small>PROPOSED &middot; not in the course sequence &middot; build b241605d3492</small>
+<button id="findings">Findings</button></header>
+<div class="wrap"><nav aria-label="Contents"><h2>In Canvas</h2><a href="#launch">Module 5A launch page</a><h2>Hosted pages</h2><a href="#index">Briefing</a><a href="#station-1">Station 1: Hello, route</a><a href="#station-2">Station 2: Report</a><a href="#station-3">Station 3: Practice</a><a href="#station-4">Station 4: Memory Bank</a><a href="#station-5">Station 5: The menu becomes a page</a><a href="#station-6">Station 6: The refresh problem</a><a href="#debrief">Debrief</a><h2>Instructor</h2><a href="#script">Class script</a><a href="#record">Architecture record</a><h2>Reference code</h2><a href="#ref-1">Station 1 reference</a><a href="#ref-2">Station 2 reference</a><a href="#ref-3">Station 3 reference</a><a href="#ref-4">Station 4 reference</a><a href="#ref-5">Station 5 reference</a><a href="#ref-6">Station 6 reference</a></nav>
+<main><div class="meta"><button id="prev">&larr; Prev</button><button id="next">Next &rarr;</button>
+<strong id="title"></strong><code id="src"></code></div>
+<div class="view" id="view"></div>
+<div class="notes"><label><input type="checkbox" id="flag"> Flag this page</label>
+<label for="note">Field notes</label><textarea id="note"></textarea></div></main></div>
+<dialog id="dlg" aria-labelledby="dlg-title"><p id="dlg-title">Every note and flag, as Markdown. Notes stay in this browser.</p>
+<textarea id="out" readonly aria-label="Findings as Markdown"></textarea><p><button id="copy">Copy</button> <button id="close">Close</button></p></dialog>
+<template id="t-launch"><div class="canvas"><!-- compositor: in-character -->
+<div style="max-width:52rem;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Lato,Helvetica,Arial,sans-serif;color:#3C4149;font-size:1rem;line-height:1.65;">
+  <div style="background-color:#000000;color:#FFFFFF;padding:22px 26px 18px;">
+    <div style="font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#F0B82D;margin:0 0 6px;">CTS-285 &middot; Module 5A</div>
+    <h2 style="margin:0;font-size:1.9rem;line-height:1.15;color:#FFFFFF;font-weight:700;">Module 5A &mdash; Flask, One Route at a Time</h2>
+  </div>
+  <div style="background-color:#F0B82D;color:#F0B82D;height:7px;margin:0 0 14px;"></div>
+
+  <div style="border-left:2px solid #DFE3E8;padding-left:1rem;margin:0 0 1.4rem;">
+    <p style="margin:0 0 .25rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#6B7280;">Instructor &middot; out of character</p>
+    <ol style="margin:0;padding-left:1.3rem;">
+      <li>You can stop at any time, and stopping costs you nothing. Your grade is not affected.</li>
+      <li>You do not need permission, and you do not have to explain.</li>
+      <li>Nothing you do inside is scored. Canvas records that you opened this launch page, the same as any other page in the course. What you do after that is not recorded. The pages are hosted outside Canvas, and Canvas cannot see them.</li>
+      <li>To leave, go back to Canvas: <a href="https://faytechcc.instructure.com" style="color:#0374B5;">return to the Canvas home page</a>.</li>
+    </ol>
+  </div>
+
+  <p style="margin:0 0 1.3rem;font-size:1.1rem;">In this module you replace the text menu from Module 4 with a Flask web app. You do it one menu choice at a time.</p>
+
+  <h3 style="color:#3C4149;">What you do</h3>
+  <p>You keep your Module 4 prototype. You rename its menu file and build a Flask app beside it. Each station moves one menu choice to a web page.</p>
+  <ul style="margin:0 0 1.2rem;padding-left:1.4rem;">
+    <li><code style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem;">logic.py</code> does not change.</li>
+    <li><code style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem;">store.py</code> does not change.</li>
+    <li>Your tests keep passing after every station.</li>
+  </ul>
+  <p>The tests prove that the library did not change. They do not run your web pages, so they cannot prove the pages use the library correctly. For that, use each page in the browser and check it against your acceptance criteria.</p>
+
+  <h3 style="color:#3C4149;">What you bring</h3>
+  <p>Bring your Module 4 text prototype. It is the repository you built from the course template. Open it in a Codespace. If your names differ from the template, follow the same pattern with your own names.</p>
+
+  <h3 style="color:#3C4149;">How long it takes</h3>
+  <p>Plan for about two class periods. There are seven short pages: a briefing, six stations, and a debrief.</p>
+
+  <div style="border-left:2px solid #DFE3E8;padding-left:1rem;margin:0 0 1.4rem;">
+    <p style="margin:0 0 .25rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#6B7280;">How this is graded</p>
+    <p style="margin:0;">Module 5A is not graded. You submit nothing. It prepares you for the Module 5 build assignment.</p>
+  </div>
+
+  <h3 style="color:#3C4149;">What the pages look like</h3>
+  <p>The pages you open use the AlgoCratic Futures frame. The instruction inside is plain. You lose nothing if you skip the frame.</p>
+
+  <p style="margin:18px 0;">
+    <a href="https://amlw05.github.io/cts-285-course-simulations/m5a/" target="_blank" rel="noopener" style="display:inline-block;background-color:#000000;color:#FFFFFF;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:4px;">Open Module 5A in a new tab</a>
+  </p>
+  <p>When you finish, close the tab and return to this Canvas tab. Then use <strong>Next</strong>.</p>
+</div>
+</div></template>
+<template id="t-index"><iframe sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;
+&lt;!--
+  SHELL FOR EVERY m5a/ PAGE. Copy this file, replace the three REPLACE markers,
+  and write the station content inside &lt;main&gt;. Do not change the &lt;style&gt; block
+  on one page only: every page carries the same copy.
+
+  Fixed rules (see AMLW05/cts-285_SOURCE interstitial-5a/M5A-ARCHITECTURE.md):
+  - The out-of-character panel is static markup, first thing inside &lt;main&gt;,
+    and is never removed, collapsed, or injected by script.
+  - No FTCC gold (the FTCC gold hex) anywhere. ORANGE (#F1A512) is a rail or border only,
+    never text and never a background behind text.
+  - The page works with JavaScript disabled. Script is allowed only for the
+    copy-to-clipboard buttons, and every copy button sits beside visible text.
+--&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;Briefing — Module 5A&lt;/title&gt;
+&lt;style&gt;
+:root{
+  --ink:#1F2933; --muted:#52606D; --hair:#DFE3E8; --paper:#FFFFFF; --page:#F5F6F7;
+  --uv:#0A0A0A; --orange:#F1A512; --link:#0B5CAD; --code-bg:#111827; --code-ink:#F9FAFB;
+  --ok:#1E6B3A; --ok-bg:#EDF9F1; --bad:#9B1C1C; --bad-bg:#FFF0F0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,Arial,sans-serif;line-height:1.55;font-size:1.02rem}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.top{background:var(--uv);color:#fff;border-left:12px solid var(--orange);padding:18px 22px}
+.top .kicker{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#D1D5DB;margin:0}
+.top h1{margin:.3rem 0 .2rem;font-size:1.6rem;line-height:1.25}
+.top .sub{margin:0;color:#E5E7EB}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+h2{font-size:1.3rem;margin:2rem 0 .6rem;line-height:1.3}
+h3{font-size:1.08rem;margin:1.4rem 0 .4rem}
+.ooc{border-left:2px solid var(--hair);padding-left:1rem;margin:0 0 1.6rem}
+.ooc .label{margin:0 0 .25rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#6B7280}
+.ooc ol{margin:.2rem 0 0;padding-left:1.3rem}
+.ooc p,.ooc li{margin:.15rem 0}
+.csp{background:var(--paper);border:1px solid var(--hair);border-left:4px solid var(--orange);padding:12px 16px;margin:1.2rem 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem}
+.csp .who{display:block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
+.card{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:14px 18px;margin:1rem 0}
+pre{background:var(--code-bg);color:var(--code-ink);padding:14px;border-radius:6px;overflow-x:auto;font-size:.88rem;line-height:1.45;margin:.4rem 0 1rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+:not(pre)&gt;code{background:#EEF1F4;padding:.05rem .3rem;border-radius:3px}
+.file{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;color:var(--muted);margin:1rem 0 0}
+table{border-collapse:collapse;width:100%;margin:.6rem 0 1rem;background:var(--paper)}
+th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#EEF1F4}
+.check{background:var(--ok-bg);border:1px solid #8CC89A;border-radius:6px;padding:12px 16px;margin:1rem 0}
+.trap{background:var(--bad-bg);border:1px solid #D48A8A;border-radius:6px;padding:12px 16px;margin:1rem 0}
+details{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:10px 14px;margin:1rem 0}
+summary{cursor:pointer;font-weight:600}
+.copy{font:inherit;font-size:.8rem;padding:4px 10px;border:1px solid #9AA5B1;border-radius:4px;background:#fff;cursor:pointer;min-height:32px}
+nav.steps{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--hair);margin-top:2.4rem;padding-top:1rem}
+.prism{font-size:.8rem;color:var(--muted);border-top:1px solid var(--hair);margin-top:2rem;padding-top:.8rem}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header class=&quot;top&quot;&gt;
+  &lt;p class=&quot;kicker&quot;&gt;AlgoCratic Futures&amp;trade; &amp;middot; Interface Modernization Directive 5A &amp;middot; ORANGE&lt;/p&gt;
+  &lt;h1&gt;Briefing: replace the text menu, keep the library&lt;/h1&gt;
+  &lt;p class=&quot;sub&quot;&gt;You will replace your text menu with a Flask app, one menu choice at a time.&lt;/p&gt;
+&lt;/header&gt;
+&lt;main&gt;
+
+&lt;!-- OUT-OF-CHARACTER PANEL. Static. Required. Wording fixed by planning/INTERSTITIAL-MODULES.md. --&gt;
+&lt;div class=&quot;ooc&quot; role=&quot;note&quot; aria-label=&quot;Instructor, out of character&quot;&gt;
+  &lt;p class=&quot;label&quot;&gt;Instructor &amp;middot; out of character&lt;/p&gt;
+  &lt;ol&gt;
+    &lt;li&gt;You can stop at any time, and stopping costs you nothing. Your grade is not affected.&lt;/li&gt;
+    &lt;li&gt;You do not need permission, and you do not have to explain.&lt;/li&gt;
+    &lt;li&gt;Nothing you do on these pages is scored. Canvas records that you opened the launch page, the same as any other page in the course. What you do after that is not recorded. These pages are hosted outside Canvas, and Canvas cannot see them.&lt;/li&gt;
+    &lt;li&gt;To leave: &lt;a href=&quot;https://faytechcc.instructure.com&quot;&gt;return to Canvas&lt;/a&gt;.&lt;/li&gt;
+  &lt;/ol&gt;
+  &lt;p&gt;The work you do in your own repository is yours and stays there. Module 5 is graded in Module 5, not here.&lt;/p&gt;
+&lt;/div&gt;
+
+
+&lt;h2&gt;Interface Modernization Directive 5A&lt;/h2&gt;
+&lt;div class=&quot;csp&quot;&gt;&lt;span class=&quot;who&quot;&gt;Channel Success Partner &amp;middot; SHODANN&lt;/span&gt;The Algorithm has classified your text menu as a &amp;ldquo;legacy engagement surface.&amp;rdquo; I am told this is a promotion for the menu. I am monitoring your progress with great enthusiasm. I measure only how much you have grown since you started.&lt;/div&gt;
+&lt;p&gt;AlgoCratic Futures&amp;trade; asks you to web-enable DataMan without disrupting core value logic. In plain words: you replace the text menu with a web app. The rules of DataMan do not change.&lt;/p&gt;
+
+&lt;h2&gt;What changes and what does not&lt;/h2&gt;
+&lt;p&gt;One file changes: &lt;code&gt;app.py&lt;/code&gt;. You also add a &lt;code&gt;templates/&lt;/code&gt; folder with HTML files.&lt;/p&gt;
+&lt;p&gt;Three files do not change. The tests prove the library stayed the same. They do not run your web pages, so each station also has a browser check. Use each page and compare it with what the old menu did.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;dataman/logic.py&lt;/code&gt; &amp;mdash; the business rules.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;dataman/store.py&lt;/code&gt; &amp;mdash; the data layer.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;tests/test_logic.py&lt;/code&gt; &amp;mdash; the tests. They pass after every station.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;You rename the old &lt;code&gt;app.py&lt;/code&gt; to &lt;code&gt;menu.py&lt;/code&gt; and keep it. The text menu then keeps working beside the web app. Both use the same library and the same store file. You never have half a menu and half a web app.&lt;/p&gt;
+
+&lt;h2&gt;The translation table&lt;/h2&gt;
+&lt;p&gt;Every station uses one row of this table. Return to it often.&lt;/p&gt;
+&lt;table&gt;
+&lt;tr&gt;&lt;th&gt;Text menu (&lt;code&gt;menu.py&lt;/code&gt;)&lt;/th&gt;&lt;th&gt;Flask (&lt;code&gt;app.py&lt;/code&gt;)&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;while True:&lt;/code&gt; the menu loop&lt;/td&gt;&lt;td&gt;Flask&#x27;s server. &lt;strong&gt;The loop is gone from your code.&lt;/strong&gt; Flask waits. Each request runs one function and returns.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;actions = {&quot;practice&quot;: practice, ...}&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;@app.route(&quot;/practice&quot;)&lt;/code&gt;. This is the URL map.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;input(&quot;...&quot;)&lt;/code&gt; that waits for a typed line&lt;/td&gt;&lt;td&gt;A &lt;code&gt;GET&lt;/code&gt; that &lt;strong&gt;shows&lt;/strong&gt; a form. A &lt;code&gt;POST&lt;/code&gt; that &lt;strong&gt;receives&lt;/strong&gt; what was typed: &lt;code&gt;request.form[&quot;answer&quot;]&lt;/code&gt;.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;print(...)&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;return&lt;/code&gt; a string, or &lt;code&gt;render_template(&quot;x.html&quot;, ...)&lt;/code&gt;.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Local variables that live while the loop runs&lt;/td&gt;&lt;td&gt;Nothing survives between requests except what the &lt;strong&gt;store&lt;/strong&gt; keeps.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;while not session.is_finished():&lt;/code&gt; inside &lt;code&gt;practice()&lt;/code&gt;&lt;/td&gt;&lt;td&gt;One request per try. The page shows the try number the store reports.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;except SetFull as err: print(...)&lt;/code&gt;&lt;/td&gt;&lt;td&gt;The same &lt;code&gt;except&lt;/code&gt;. The message goes into the page.&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+
+&lt;h2&gt;GET and POST&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;GET&lt;/strong&gt; asks for a page. It must not change anything. You can open it twice safely.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;POST&lt;/strong&gt; sends data that changes something. In DataMan it saves an attempt or adds a problem.&lt;/li&gt;
+&lt;li&gt;One route can handle both: &lt;code&gt;methods=[&quot;GET&quot;, &quot;POST&quot;]&lt;/code&gt; and &lt;code&gt;if request.method == &quot;POST&quot;:&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;The form&#x27;s &lt;code&gt;name=&quot;answer&quot;&lt;/code&gt; is the key in &lt;code&gt;request.form&lt;/code&gt;. The string is the same in both files.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2&gt;Stations&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;station-1.html&quot;&gt;Station 1: Hello, route&lt;/a&gt; &amp;mdash; install Flask and show one string in the browser.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;station-2.html&quot;&gt;Station 2: Report&lt;/a&gt; &amp;mdash; a GET page that reads the store and fills a template.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;station-3.html&quot;&gt;Station 3: Practice&lt;/a&gt; &amp;mdash; GET and POST. The &lt;code&gt;while&lt;/code&gt; loop disappears.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;station-4.html&quot;&gt;Station 4: Memory Bank&lt;/a&gt; &amp;mdash; show a library error in the page.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;station-5.html&quot;&gt;Station 5: The menu becomes a page&lt;/a&gt; &amp;mdash; a home page with links.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;station-6.html&quot;&gt;Station 6: The refresh problem&lt;/a&gt; &amp;mdash; see a double POST and fix it.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;debrief.html&quot;&gt;Debrief&lt;/a&gt; &amp;mdash; what changed, what did not, and the way into Module 5.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div class=&quot;csp&quot;&gt;&lt;span class=&quot;who&quot;&gt;Channel Success Partner &amp;middot; SHODANN&lt;/span&gt;I have placed the stations in order. Each one builds on the one before, so please visit them in that order. I will note that you did, because I note everything, warmly.&lt;/div&gt;
+
+&lt;h2&gt;What to bring&lt;/h2&gt;
+&lt;p&gt;Bring your Module 4 repository, built from the course template. Open it in a Codespace. If your prototype differs from the template, use the same pattern with your own file and function names.&lt;/p&gt;
+
+&lt;h2&gt;Scope&lt;/h2&gt;
+&lt;p&gt;Read only the &lt;a href=&quot;https://flask.palletsprojects.com/en/stable/quickstart/#a-minimal-application&quot;&gt;Flask Quickstart&lt;/a&gt;. Do not read the Flask tutorial. The tutorial covers application factories, click commands and database setup. This course does not use them yet.&lt;/p&gt;
+
+
+&lt;nav class=&quot;steps&quot; aria-label=&quot;Directive stations&quot;&gt;
+  &lt;span&gt;Start&lt;/span&gt;
+  &lt;a href=&quot;index.html&quot;&gt;All stations&lt;/a&gt;
+  &lt;a href=&quot;station-1.html&quot;&gt;Next &amp;rarr;&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;p class=&quot;prism&quot;&gt;PRISM band: ORANGE. Clearance indicates the complexity and scope a reader is prepared to hold. It does not make public information private.&lt;/p&gt;
+&lt;/main&gt;
+&lt;script&gt;
+document.querySelectorAll(&#x27;button.copy&#x27;).forEach(function(b){
+  b.addEventListener(&#x27;click&#x27;,function(){
+    var t=document.getElementById(b.getAttribute(&#x27;data-target&#x27;));
+    if(!t||!navigator.clipboard)return;
+    navigator.clipboard.writeText(t.textContent).then(function(){b.textContent=&#x27;Copied&#x27;;setTimeout(function(){b.textContent=&#x27;Copy&#x27;},1500)});
+  });
+});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+&lt;script&gt;document.addEventListener(&#x27;click&#x27;,function(e){
+var a=e.target.closest&amp;&amp;e.target.closest(&#x27;a[href]&#x27;);if(!a)return;
+var m=a.getAttribute(&#x27;href&#x27;).match(/^([a-z0-9-]+)\.html$/);
+if(m){e.preventDefault();parent.postMessage({m5aPage:m[1]},&#x27;*&#x27;);}});&lt;/script&gt;" title="Hosted page"></iframe></template>
+<template id="t-station-1"><iframe sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;
+&lt;!--
+  SHELL FOR EVERY m5a/ PAGE. Copy this file, replace the three REPLACE markers,
+  and write the station content inside &lt;main&gt;. Do not change the &lt;style&gt; block
+  on one page only: every page carries the same copy.
+
+  Fixed rules (see AMLW05/cts-285_SOURCE interstitial-5a/M5A-ARCHITECTURE.md):
+  - The out-of-character panel is static markup, first thing inside &lt;main&gt;,
+    and is never removed, collapsed, or injected by script.
+  - No FTCC gold (the FTCC gold hex) anywhere. ORANGE (#F1A512) is a rail or border only,
+    never text and never a background behind text.
+  - The page works with JavaScript disabled. Script is allowed only for the
+    copy-to-clipboard buttons, and every copy button sits beside visible text.
+--&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;Station 1: Hello, route — Module 5A&lt;/title&gt;
+&lt;style&gt;
+:root{
+  --ink:#1F2933; --muted:#52606D; --hair:#DFE3E8; --paper:#FFFFFF; --page:#F5F6F7;
+  --uv:#0A0A0A; --orange:#F1A512; --link:#0B5CAD; --code-bg:#111827; --code-ink:#F9FAFB;
+  --ok:#1E6B3A; --ok-bg:#EDF9F1; --bad:#9B1C1C; --bad-bg:#FFF0F0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,Arial,sans-serif;line-height:1.55;font-size:1.02rem}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.top{background:var(--uv);color:#fff;border-left:12px solid var(--orange);padding:18px 22px}
+.top .kicker{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#D1D5DB;margin:0}
+.top h1{margin:.3rem 0 .2rem;font-size:1.6rem;line-height:1.25}
+.top .sub{margin:0;color:#E5E7EB}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+h2{font-size:1.3rem;margin:2rem 0 .6rem;line-height:1.3}
+h3{font-size:1.08rem;margin:1.4rem 0 .4rem}
+.ooc{border-left:2px solid var(--hair);padding-left:1rem;margin:0 0 1.6rem}
+.ooc .label{margin:0 0 .25rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#6B7280}
+.ooc ol{margin:.2rem 0 0;padding-left:1.3rem}
+.ooc p,.ooc li{margin:.15rem 0}
+.csp{background:var(--paper);border:1px solid var(--hair);border-left:4px solid var(--orange);padding:12px 16px;margin:1.2rem 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem}
+.csp .who{display:block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
+.card{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:14px 18px;margin:1rem 0}
+pre{background:var(--code-bg);color:var(--code-ink);padding:14px;border-radius:6px;overflow-x:auto;font-size:.88rem;line-height:1.45;margin:.4rem 0 1rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+:not(pre)&gt;code{background:#EEF1F4;padding:.05rem .3rem;border-radius:3px}
+.file{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;color:var(--muted);margin:1rem 0 0}
+table{border-collapse:collapse;width:100%;margin:.6rem 0 1rem;background:var(--paper)}
+th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#EEF1F4}
+.check{background:var(--ok-bg);border:1px solid #8CC89A;border-radius:6px;padding:12px 16px;margin:1rem 0}
+.trap{background:var(--bad-bg);border:1px solid #D48A8A;border-radius:6px;padding:12px 16px;margin:1rem 0}
+details{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:10px 14px;margin:1rem 0}
+summary{cursor:pointer;font-weight:600}
+.copy{font:inherit;font-size:.8rem;padding:4px 10px;border:1px solid #9AA5B1;border-radius:4px;background:#fff;cursor:pointer;min-height:32px}
+nav.steps{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--hair);margin-top:2.4rem;padding-top:1rem}
+.prism{font-size:.8rem;color:var(--muted);border-top:1px solid var(--hair);margin-top:2rem;padding-top:.8rem}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header class=&quot;top&quot;&gt;
+  &lt;p class=&quot;kicker&quot;&gt;AlgoCratic Futures&amp;trade; &amp;middot; Interface Modernization Directive 5A &amp;middot; ORANGE&lt;/p&gt;
+  &lt;h1&gt;Station 1: Hello, route&lt;/h1&gt;
+  &lt;p class=&quot;sub&quot;&gt;Install Flask and return one string from one route.&lt;/p&gt;
+&lt;/header&gt;
+&lt;main&gt;
+
+&lt;!-- OUT-OF-CHARACTER PANEL. Static. Required. Wording fixed by planning/INTERSTITIAL-MODULES.md. --&gt;
+&lt;div class=&quot;ooc&quot; role=&quot;note&quot; aria-label=&quot;Instructor, out of character&quot;&gt;
+  &lt;p class=&quot;label&quot;&gt;Instructor &amp;middot; out of character&lt;/p&gt;
+  &lt;ol&gt;
+    &lt;li&gt;You can stop at any time, and stopping costs you nothing. Your grade is not affected.&lt;/li&gt;
+    &lt;li&gt;You do not need permission, and you do not have to explain.&lt;/li&gt;
+    &lt;li&gt;Nothing you do on these pages is scored. Canvas records that you opened the launch page, the same as any other page in the course. What you do after that is not recorded. These pages are hosted outside Canvas, and Canvas cannot see them.&lt;/li&gt;
+    &lt;li&gt;To leave: &lt;a href=&quot;https://faytechcc.instructure.com&quot;&gt;return to Canvas&lt;/a&gt;.&lt;/li&gt;
+  &lt;/ol&gt;
+  &lt;p&gt;The work you do in your own repository is yours and stays there. Module 5 is graded in Module 5, not here.&lt;/p&gt;
+&lt;/div&gt;
+
+
+&lt;h2&gt;What you change&lt;/h2&gt;
+&lt;p&gt;You add Flask to the project. You rename &lt;code&gt;app.py&lt;/code&gt; to &lt;code&gt;menu.py&lt;/code&gt;. You create a new &lt;code&gt;app.py&lt;/code&gt; with one route. Then you run it and look at it in the browser.&lt;/p&gt;
+&lt;div class=&quot;card&quot;&gt;&lt;strong&gt;Translation row.&lt;/strong&gt; &lt;code&gt;actions = {&quot;practice&quot;: practice, ...}&lt;/code&gt; becomes &lt;code&gt;@app.route(&quot;/practice&quot;)&lt;/code&gt;. The dict mapped a typed word to a function. The decorator maps a URL to a function.&lt;/div&gt;
+
+&lt;h2&gt;Steps&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;Open your repository in a Codespace.&lt;/li&gt;
+&lt;li&gt;Add one line to &lt;code&gt;requirements.txt&lt;/code&gt;. The file already holds &lt;code&gt;pytest&amp;gt;=8&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Add one line to &lt;code&gt;.gitignore&lt;/code&gt;. It keeps the virtual environment out of git.&lt;/li&gt;
+&lt;li&gt;Rename the old text interface.&lt;/li&gt;
+&lt;li&gt;Create the new &lt;code&gt;app.py&lt;/code&gt;.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p class=&quot;file&quot;&gt;requirements.txt (add the second line)&lt;/p&gt;
+&lt;pre id=&quot;c1&quot;&gt;&lt;code&gt;pytest&amp;gt;=8
+Flask&amp;gt;=3.0,&amp;lt;4.0
+&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p class=&quot;file&quot;&gt;.gitignore (add the last line)&lt;/p&gt;
+&lt;pre id=&quot;c2&quot;&gt;&lt;code&gt;__pycache__/
+.pytest_cache/
+dataman_store.json
+.venv/
+&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p class=&quot;file&quot;&gt;terminal&lt;/p&gt;
+&lt;pre id=&quot;c3&quot;&gt;&lt;code&gt;git mv app.py menu.py
+&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p class=&quot;file&quot;&gt;app.py (new file) &lt;button class=&quot;copy&quot; data-target=&quot;c4&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;c4&quot;&gt;&lt;code&gt;&quot;&quot;&quot;Station 1: Hello, route. This file replaces the text menu in menu.py.
+
+It is the only file that knows about Flask, requests, or HTML.
+dataman/logic.py and dataman/store.py did not change.
+
+Run:  python -m flask --app app run --debug --host=0.0.0.0
+&quot;&quot;&quot;
+from flask import Flask
+
+app = Flask(__name__)
+
+
+@app.route(&quot;/&quot;)
+def home():
+    return &quot;DataMan is running on the web.&quot;
+&lt;/code&gt;&lt;/pre&gt;
+
+
+&lt;h2&gt;How the new file works&lt;/h2&gt;
+&lt;p&gt;&lt;code&gt;app = Flask(__name__)&lt;/code&gt; makes the web application. &lt;code&gt;__name__&lt;/code&gt; tells Flask where this file is, so it can find the &lt;code&gt;templates/&lt;/code&gt; folder later.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;@app.route(&quot;/&quot;)&lt;/code&gt; is a decorator. It sits on the line above a function. It tells Flask: when a browser asks for &lt;code&gt;/&lt;/code&gt;, call the function below.&lt;/p&gt;
+&lt;p&gt;The function returns a string. Flask sends that string to the browser. The return value is what the browser shows. There is no &lt;code&gt;print()&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;This file has no &lt;code&gt;while&lt;/code&gt; loop and no &lt;code&gt;input()&lt;/code&gt;. Flask runs the loop. Your code only answers requests.&lt;/p&gt;
+&lt;div class=&quot;csp&quot;&gt;&lt;span class=&quot;who&quot;&gt;Channel Success Partner &amp;middot; SHODANN&lt;/span&gt;I see you have a decorator now. I have flagged it as a milestone. It is not a score. Nothing here is a score.&lt;/div&gt;
+
+
+&lt;h2&gt;Commands&lt;/h2&gt;
+&lt;p&gt;Run these from the repository root. &lt;code&gt;python3&lt;/code&gt; creates the environment. &lt;code&gt;python&lt;/code&gt; runs everything after that.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;terminal&lt;/p&gt;
+&lt;pre id=&quot;c5&quot;&gt;&lt;code&gt;python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m flask --app app run --debug --host=0.0.0.0
+&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p&gt;Codespaces offers to open a forwarded port. Open it. Flask shows the home page. To stop the server, press Ctrl+C in the terminal.&lt;/p&gt;
+&lt;p&gt;A new terminal needs &lt;code&gt;source .venv/bin/activate&lt;/code&gt; again.&lt;/p&gt;
+&lt;p&gt;Now prove that the library and the old menu still work.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;terminal&lt;/p&gt;
+&lt;pre id=&quot;c6&quot;&gt;&lt;code&gt;python -m pytest -q
+python menu.py --store json
+&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p&gt;The Module 4 bonus &lt;code&gt;check.py&lt;/code&gt; now reports that &lt;code&gt;app.py&lt;/code&gt; changed. That is expected. That bonus is finished.&lt;/p&gt;
+
+&lt;div class=&quot;check&quot;&gt;&lt;strong&gt;Check.&lt;/strong&gt; The browser shows &lt;code&gt;DataMan is running on the web.&lt;/code&gt; &lt;code&gt;python -m pytest -q&lt;/code&gt; passes. &lt;code&gt;python menu.py --store json&lt;/code&gt; shows the same menu as before. Type &lt;code&gt;quit&lt;/code&gt; to leave it.&lt;/div&gt;
+
+&lt;div class=&quot;trap&quot;&gt;&lt;strong&gt;Trap.&lt;/strong&gt; You run &lt;code&gt;python app.py&lt;/code&gt; and nothing happens. Flask apps start with &lt;code&gt;python -m flask --app app run&lt;/code&gt;. A second symptom is &lt;code&gt;No module named flask&lt;/code&gt;. You did not activate the environment. Run &lt;code&gt;source .venv/bin/activate&lt;/code&gt;.&lt;/div&gt;
+
+&lt;details&gt;&lt;summary&gt;Predict first&lt;/summary&gt;
+&lt;p&gt;The server is running. You change the returned string in &lt;code&gt;app.py&lt;/code&gt; and save the file. What do you do to see the new string?&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Answer.&lt;/strong&gt; Reload the browser page. The debug reloader restarts the program when you save. You do not restart the server yourself.&lt;/p&gt;
+&lt;/details&gt;
+
+&lt;h2&gt;Commit&lt;/h2&gt;
+&lt;p class=&quot;file&quot;&gt;terminal&lt;/p&gt;
+&lt;pre id=&quot;c7&quot;&gt;&lt;code&gt;git add -A
+git commit -m &quot;Station 1: Hello, route&quot;
+git push
+&lt;/code&gt;&lt;/pre&gt;
+
+&lt;h2&gt;Read&lt;/h2&gt;
+&lt;p&gt;Read only these parts of the Flask Quickstart.&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href=&quot;https://flask.palletsprojects.com/en/stable/quickstart/#a-minimal-application&quot;&gt;Flask Quickstart: A minimal application&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://flask.palletsprojects.com/en/stable/quickstart/#debug-mode&quot;&gt;Flask Quickstart: Debug mode&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+
+
+
+&lt;nav class=&quot;steps&quot; aria-label=&quot;Directive stations&quot;&gt;
+  &lt;a href=&quot;index.html&quot;&gt;&amp;larr; Previous&lt;/a&gt;
+  &lt;a href=&quot;index.html&quot;&gt;All stations&lt;/a&gt;
+  &lt;a href=&quot;station-2.html&quot;&gt;Next &amp;rarr;&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;p class=&quot;prism&quot;&gt;PRISM band: ORANGE. Clearance indicates the complexity and scope a reader is prepared to hold. It does not make public information private.&lt;/p&gt;
+&lt;/main&gt;
+&lt;script&gt;
+document.querySelectorAll(&#x27;button.copy&#x27;).forEach(function(b){
+  b.addEventListener(&#x27;click&#x27;,function(){
+    var t=document.getElementById(b.getAttribute(&#x27;data-target&#x27;));
+    if(!t||!navigator.clipboard)return;
+    navigator.clipboard.writeText(t.textContent).then(function(){b.textContent=&#x27;Copied&#x27;;setTimeout(function(){b.textContent=&#x27;Copy&#x27;},1500)});
+  });
+});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+&lt;script&gt;document.addEventListener(&#x27;click&#x27;,function(e){
+var a=e.target.closest&amp;&amp;e.target.closest(&#x27;a[href]&#x27;);if(!a)return;
+var m=a.getAttribute(&#x27;href&#x27;).match(/^([a-z0-9-]+)\.html$/);
+if(m){e.preventDefault();parent.postMessage({m5aPage:m[1]},&#x27;*&#x27;);}});&lt;/script&gt;" title="Hosted page"></iframe></template>
+<template id="t-station-2"><iframe sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;
+&lt;!--
+  SHELL FOR EVERY m5a/ PAGE. Copy this file, replace the three REPLACE markers,
+  and write the station content inside &lt;main&gt;. Do not change the &lt;style&gt; block
+  on one page only: every page carries the same copy.
+
+  Fixed rules (see AMLW05/cts-285_SOURCE interstitial-5a/M5A-ARCHITECTURE.md):
+  - The out-of-character panel is static markup, first thing inside &lt;main&gt;,
+    and is never removed, collapsed, or injected by script.
+  - No FTCC gold (the FTCC gold hex) anywhere. ORANGE (#F1A512) is a rail or border only,
+    never text and never a background behind text.
+  - The page works with JavaScript disabled. Script is allowed only for the
+    copy-to-clipboard buttons, and every copy button sits beside visible text.
+--&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;Station 2: Report — Module 5A&lt;/title&gt;
+&lt;style&gt;
+:root{
+  --ink:#1F2933; --muted:#52606D; --hair:#DFE3E8; --paper:#FFFFFF; --page:#F5F6F7;
+  --uv:#0A0A0A; --orange:#F1A512; --link:#0B5CAD; --code-bg:#111827; --code-ink:#F9FAFB;
+  --ok:#1E6B3A; --ok-bg:#EDF9F1; --bad:#9B1C1C; --bad-bg:#FFF0F0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,Arial,sans-serif;line-height:1.55;font-size:1.02rem}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.top{background:var(--uv);color:#fff;border-left:12px solid var(--orange);padding:18px 22px}
+.top .kicker{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#D1D5DB;margin:0}
+.top h1{margin:.3rem 0 .2rem;font-size:1.6rem;line-height:1.25}
+.top .sub{margin:0;color:#E5E7EB}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+h2{font-size:1.3rem;margin:2rem 0 .6rem;line-height:1.3}
+h3{font-size:1.08rem;margin:1.4rem 0 .4rem}
+.ooc{border-left:2px solid var(--hair);padding-left:1rem;margin:0 0 1.6rem}
+.ooc .label{margin:0 0 .25rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#6B7280}
+.ooc ol{margin:.2rem 0 0;padding-left:1.3rem}
+.ooc p,.ooc li{margin:.15rem 0}
+.csp{background:var(--paper);border:1px solid var(--hair);border-left:4px solid var(--orange);padding:12px 16px;margin:1.2rem 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem}
+.csp .who{display:block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
+.card{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:14px 18px;margin:1rem 0}
+pre{background:var(--code-bg);color:var(--code-ink);padding:14px;border-radius:6px;overflow-x:auto;font-size:.88rem;line-height:1.45;margin:.4rem 0 1rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+:not(pre)&gt;code{background:#EEF1F4;padding:.05rem .3rem;border-radius:3px}
+.file{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;color:var(--muted);margin:1rem 0 0}
+table{border-collapse:collapse;width:100%;margin:.6rem 0 1rem;background:var(--paper)}
+th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#EEF1F4}
+.check{background:var(--ok-bg);border:1px solid #8CC89A;border-radius:6px;padding:12px 16px;margin:1rem 0}
+.trap{background:var(--bad-bg);border:1px solid #D48A8A;border-radius:6px;padding:12px 16px;margin:1rem 0}
+details{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:10px 14px;margin:1rem 0}
+summary{cursor:pointer;font-weight:600}
+.copy{font:inherit;font-size:.8rem;padding:4px 10px;border:1px solid #9AA5B1;border-radius:4px;background:#fff;cursor:pointer;min-height:32px}
+nav.steps{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--hair);margin-top:2.4rem;padding-top:1rem}
+.prism{font-size:.8rem;color:var(--muted);border-top:1px solid var(--hair);margin-top:2rem;padding-top:.8rem}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header class=&quot;top&quot;&gt;
+  &lt;p class=&quot;kicker&quot;&gt;AlgoCratic Futures&amp;trade; &amp;middot; Interface Modernization Directive 5A &amp;middot; ORANGE&lt;/p&gt;
+  &lt;h1&gt;Station 2: Report, a GET page&lt;/h1&gt;
+  &lt;p class=&quot;sub&quot;&gt;Show store data in a browser with render_template.&lt;/p&gt;
+&lt;/header&gt;
+&lt;main&gt;
+
+&lt;!-- OUT-OF-CHARACTER PANEL. Static. Required. Wording fixed by planning/INTERSTITIAL-MODULES.md. --&gt;
+&lt;div class=&quot;ooc&quot; role=&quot;note&quot; aria-label=&quot;Instructor, out of character&quot;&gt;
+  &lt;p class=&quot;label&quot;&gt;Instructor &amp;middot; out of character&lt;/p&gt;
+  &lt;ol&gt;
+    &lt;li&gt;You can stop at any time, and stopping costs you nothing. Your grade is not affected.&lt;/li&gt;
+    &lt;li&gt;You do not need permission, and you do not have to explain.&lt;/li&gt;
+    &lt;li&gt;Nothing you do on these pages is scored. Canvas records that you opened the launch page, the same as any other page in the course. What you do after that is not recorded. These pages are hosted outside Canvas, and Canvas cannot see them.&lt;/li&gt;
+    &lt;li&gt;To leave: &lt;a href=&quot;https://faytechcc.instructure.com&quot;&gt;return to Canvas&lt;/a&gt;.&lt;/li&gt;
+  &lt;/ol&gt;
+  &lt;p&gt;The work you do in your own repository is yours and stays there. Module 5 is graded in Module 5, not here.&lt;/p&gt;
+&lt;/div&gt;
+
+
+&lt;h2&gt;What you change&lt;/h2&gt;
+&lt;p&gt;You add a second route, &lt;code&gt;/report&lt;/code&gt;. It reads the store and fills a template. You add one import line and three module-level names. You create the &lt;code&gt;templates/&lt;/code&gt; folder with &lt;code&gt;report.html&lt;/code&gt;.&lt;/p&gt;
+&lt;div class=&quot;card&quot;&gt;&lt;strong&gt;Translation row.&lt;/strong&gt; &lt;code&gt;print(...)&lt;/code&gt; becomes &lt;code&gt;render_template(&quot;x.html&quot;, ...)&lt;/code&gt;. The menu printed lines. The route hands values to a template. The template builds the page.&lt;/div&gt;
+
+&lt;h2&gt;Code&lt;/h2&gt;
+&lt;p&gt;Replace &lt;code&gt;app.py&lt;/code&gt; with this file. &lt;code&gt;STORE = JsonFileStore()&lt;/code&gt; is made once, at the top. The whole program shares it. The file also holds the problem and session that &lt;code&gt;menu.py&lt;/code&gt; uses.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;app.py &lt;button class=&quot;copy&quot; data-target=&quot;c8&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;c8&quot;&gt;&lt;code&gt;&quot;&quot;&quot;Station 2: Report, a GET page. This file replaces the text menu in menu.py.
+
+It is the only file that knows about Flask, requests, or HTML.
+dataman/logic.py and dataman/store.py did not change.
+
+Run:  python -m flask --app app run --debug --host=0.0.0.0
+&quot;&quot;&quot;
+from flask import Flask, render_template
+
+from dataman.logic import Problem, curator_report
+from dataman.store import JsonFileStore
+
+app = Flask(__name__)
+
+STORE = JsonFileStore()     # one store for the whole program, made once
+PROBLEM = Problem(&quot;P1&quot;, &quot;7 x 8&quot;, 56)
+SESSION = &quot;maya-1&quot;
+
+
+@app.route(&quot;/&quot;)
+def home():
+    return &quot;DataMan is running on the web.&quot;
+
+
+@app.route(&quot;/report&quot;)
+def report():
+    rep = curator_report(STORE, SESSION, PROBLEM.id)
+    return render_template(&quot;report.html&quot;, session_id=SESSION, rep=rep)
+&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p&gt;Create a folder named &lt;code&gt;templates&lt;/code&gt; next to &lt;code&gt;app.py&lt;/code&gt;. Flask looks for templates in that folder. Put this file in it.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;templates/report.html &lt;button class=&quot;copy&quot; data-target=&quot;c9&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;c9&quot;&gt;&lt;code&gt;&amp;lt;!doctype html&amp;gt;
+&amp;lt;html lang=&quot;en&quot;&amp;gt;
+&amp;lt;head&amp;gt;&amp;lt;meta charset=&quot;utf-8&quot;&amp;gt;&amp;lt;title&amp;gt;Report&amp;lt;/title&amp;gt;&amp;lt;/head&amp;gt;
+&amp;lt;body&amp;gt;
+  &amp;lt;h1&amp;gt;Curator report for {{ session_id }}: {{ rep.label }}&amp;lt;/h1&amp;gt;
+  &amp;lt;ul&amp;gt;
+    {% for r in rep.attempts %}
+      &amp;lt;li&amp;gt;try {{ r.try }}: answered {{ r.answer }} -&amp;gt; {{ &quot;correct&quot; if r.correct else &quot;wrong&quot; }}&amp;lt;/li&amp;gt;
+    {% else %}
+      &amp;lt;li&amp;gt;No attempts yet.&amp;lt;/li&amp;gt;
+    {% endfor %}
+  &amp;lt;/ul&amp;gt;
+&amp;lt;/body&amp;gt;
+&amp;lt;/html&amp;gt;
+&lt;/code&gt;&lt;/pre&gt;
+
+
+&lt;h2&gt;How it works&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;render_template(&quot;report.html&quot;, session_id=SESSION, rep=rep)&lt;/code&gt; passes values to the template by keyword. The keyword is the name the template uses.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;{{ session_id }}&lt;/code&gt; prints a value into the page.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;{% for r in rep.attempts %}&lt;/code&gt; repeats its block for each attempt. &lt;code&gt;{% else %}&lt;/code&gt; runs when the list is empty. &lt;code&gt;{% endfor %}&lt;/code&gt; closes the loop.&lt;/li&gt;
+&lt;li&gt;The route calls &lt;code&gt;curator_report&lt;/code&gt; from &lt;code&gt;dataman/logic.py&lt;/code&gt;. That function did not change.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div class=&quot;csp&quot;&gt;&lt;span class=&quot;who&quot;&gt;Channel Success Partner &amp;middot; SHODANN&lt;/span&gt;I have read your report template. It says &amp;ldquo;No attempts yet.&amp;rdquo; in the empty case. I find that honest. I find most things honest. It is a monitoring habit.&lt;/div&gt;
+
+
+&lt;h2&gt;Commands&lt;/h2&gt;
+&lt;p&gt;Two interfaces will use one store file. First stop the server with Ctrl+C. Delete any store file left from Module 4, so the session starts fresh. Then make two attempts in the old menu. Answer 55, then 56.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;terminal&lt;/p&gt;
+&lt;pre id=&quot;c10&quot;&gt;&lt;code&gt;rm -f dataman_store.json
+python menu.py --store json
+&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p&gt;Type &lt;code&gt;practice&lt;/code&gt;, then &lt;code&gt;55&lt;/code&gt;, then &lt;code&gt;56&lt;/code&gt;. Type &lt;code&gt;quit&lt;/code&gt;. Then start the web app and open &lt;code&gt;/report&lt;/code&gt; in the forwarded port.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;terminal&lt;/p&gt;
+&lt;pre id=&quot;c11&quot;&gt;&lt;code&gt;python -m flask --app app run --debug --host=0.0.0.0
+&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p&gt;Git ignores &lt;code&gt;dataman_store.json&lt;/code&gt;, so deleting it loses nothing you commit. To run the tests, open a second terminal. Run &lt;code&gt;source .venv/bin/activate&lt;/code&gt; in it first, then &lt;code&gt;python -m pytest -q&lt;/code&gt;.&lt;/p&gt;
+
+&lt;div class=&quot;check&quot;&gt;&lt;strong&gt;Check.&lt;/strong&gt; The page at &lt;code&gt;/report&lt;/code&gt; shows &lt;code&gt;Curator report for maya-1: second-try success&lt;/code&gt;. It lists &lt;code&gt;try 1: answered 55 -&amp;gt; wrong&lt;/code&gt; and &lt;code&gt;try 2: answered 56 -&amp;gt; correct&lt;/code&gt;. Those attempts came from &lt;code&gt;menu.py&lt;/code&gt;. &lt;code&gt;python -m pytest -q&lt;/code&gt; passes.&lt;/div&gt;
+
+&lt;div class=&quot;trap&quot;&gt;&lt;strong&gt;Trap.&lt;/strong&gt; You make attempts in &lt;code&gt;menu.py&lt;/code&gt; while the server is already running. You reload &lt;code&gt;/report&lt;/code&gt; and the page is old. &lt;code&gt;JsonFileStore()&lt;/code&gt; reads the file once, when the program starts. Save &lt;code&gt;app.py&lt;/code&gt; or stop and start the server. The reloader restarts the program, and the program reads the file again. Do not run both programs at once. Each one writes its whole copy of the store when it saves, so the last one to save erases the attempts the other one made.&lt;/div&gt;
+
+&lt;details&gt;&lt;summary&gt;Predict first&lt;/summary&gt;
+&lt;p&gt;The store file is empty or missing. You open &lt;code&gt;/report&lt;/code&gt;. What do you see?&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Answer.&lt;/strong&gt; The heading shows &lt;code&gt;not attempted&lt;/code&gt; and one line, &lt;code&gt;No attempts yet.&lt;/code&gt; The &lt;code&gt;{% else %}&lt;/code&gt; branch of the loop ran because the list was empty.&lt;/p&gt;
+&lt;/details&gt;
+
+&lt;h2&gt;Commit&lt;/h2&gt;
+&lt;p class=&quot;file&quot;&gt;terminal&lt;/p&gt;
+&lt;pre id=&quot;c12&quot;&gt;&lt;code&gt;git add -A
+git commit -m &quot;Station 2: Report page&quot;
+git push
+&lt;/code&gt;&lt;/pre&gt;
+
+&lt;h2&gt;Read&lt;/h2&gt;
+&lt;p&gt;Read only these parts of the Flask Quickstart.&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href=&quot;https://flask.palletsprojects.com/en/stable/quickstart/#routing&quot;&gt;Flask Quickstart: Routing&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://flask.palletsprojects.com/en/stable/quickstart/#rendering-templates&quot;&gt;Flask Quickstart: Rendering templates&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+
+
+
+&lt;nav class=&quot;steps&quot; aria-label=&quot;Directive stations&quot;&gt;
+  &lt;a href=&quot;station-1.html&quot;&gt;&amp;larr; Previous&lt;/a&gt;
+  &lt;a href=&quot;index.html&quot;&gt;All stations&lt;/a&gt;
+  &lt;a href=&quot;station-3.html&quot;&gt;Next &amp;rarr;&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;p class=&quot;prism&quot;&gt;PRISM band: ORANGE. Clearance indicates the complexity and scope a reader is prepared to hold. It does not make public information private.&lt;/p&gt;
+&lt;/main&gt;
+&lt;script&gt;
+document.querySelectorAll(&#x27;button.copy&#x27;).forEach(function(b){
+  b.addEventListener(&#x27;click&#x27;,function(){
+    var t=document.getElementById(b.getAttribute(&#x27;data-target&#x27;));
+    if(!t||!navigator.clipboard)return;
+    navigator.clipboard.writeText(t.textContent).then(function(){b.textContent=&#x27;Copied&#x27;;setTimeout(function(){b.textContent=&#x27;Copy&#x27;},1500)});
+  });
+});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+&lt;script&gt;document.addEventListener(&#x27;click&#x27;,function(e){
+var a=e.target.closest&amp;&amp;e.target.closest(&#x27;a[href]&#x27;);if(!a)return;
+var m=a.getAttribute(&#x27;href&#x27;).match(/^([a-z0-9-]+)\.html$/);
+if(m){e.preventDefault();parent.postMessage({m5aPage:m[1]},&#x27;*&#x27;);}});&lt;/script&gt;" title="Hosted page"></iframe></template>
+<template id="t-station-3"><iframe sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;
+&lt;!--
+  SHELL FOR EVERY m5a/ PAGE. Copy this file, replace the three REPLACE markers,
+  and write the station content inside &lt;main&gt;. Do not change the &lt;style&gt; block
+  on one page only: every page carries the same copy.
+
+  Fixed rules (see AMLW05/cts-285_SOURCE interstitial-5a/M5A-ARCHITECTURE.md):
+  - The out-of-character panel is static markup, first thing inside &lt;main&gt;,
+    and is never removed, collapsed, or injected by script.
+  - No FTCC gold (the FTCC gold hex) anywhere. ORANGE (#F1A512) is a rail or border only,
+    never text and never a background behind text.
+  - The page works with JavaScript disabled. Script is allowed only for the
+    copy-to-clipboard buttons, and every copy button sits beside visible text.
+--&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;Station 3: Practice — Module 5A&lt;/title&gt;
+&lt;style&gt;
+:root{
+  --ink:#1F2933; --muted:#52606D; --hair:#DFE3E8; --paper:#FFFFFF; --page:#F5F6F7;
+  --uv:#0A0A0A; --orange:#F1A512; --link:#0B5CAD; --code-bg:#111827; --code-ink:#F9FAFB;
+  --ok:#1E6B3A; --ok-bg:#EDF9F1; --bad:#9B1C1C; --bad-bg:#FFF0F0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,Arial,sans-serif;line-height:1.55;font-size:1.02rem}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.top{background:var(--uv);color:#fff;border-left:12px solid var(--orange);padding:18px 22px}
+.top .kicker{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#D1D5DB;margin:0}
+.top h1{margin:.3rem 0 .2rem;font-size:1.6rem;line-height:1.25}
+.top .sub{margin:0;color:#E5E7EB}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+h2{font-size:1.3rem;margin:2rem 0 .6rem;line-height:1.3}
+h3{font-size:1.08rem;margin:1.4rem 0 .4rem}
+.ooc{border-left:2px solid var(--hair);padding-left:1rem;margin:0 0 1.6rem}
+.ooc .label{margin:0 0 .25rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#6B7280}
+.ooc ol{margin:.2rem 0 0;padding-left:1.3rem}
+.ooc p,.ooc li{margin:.15rem 0}
+.csp{background:var(--paper);border:1px solid var(--hair);border-left:4px solid var(--orange);padding:12px 16px;margin:1.2rem 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem}
+.csp .who{display:block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
+.card{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:14px 18px;margin:1rem 0}
+pre{background:var(--code-bg);color:var(--code-ink);padding:14px;border-radius:6px;overflow-x:auto;font-size:.88rem;line-height:1.45;margin:.4rem 0 1rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+:not(pre)&gt;code{background:#EEF1F4;padding:.05rem .3rem;border-radius:3px}
+.file{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;color:var(--muted);margin:1rem 0 0}
+table{border-collapse:collapse;width:100%;margin:.6rem 0 1rem;background:var(--paper)}
+th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#EEF1F4}
+.check{background:var(--ok-bg);border:1px solid #8CC89A;border-radius:6px;padding:12px 16px;margin:1rem 0}
+.trap{background:var(--bad-bg);border:1px solid #D48A8A;border-radius:6px;padding:12px 16px;margin:1rem 0}
+details{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:10px 14px;margin:1rem 0}
+summary{cursor:pointer;font-weight:600}
+.copy{font:inherit;font-size:.8rem;padding:4px 10px;border:1px solid #9AA5B1;border-radius:4px;background:#fff;cursor:pointer;min-height:32px}
+nav.steps{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--hair);margin-top:2.4rem;padding-top:1rem}
+.prism{font-size:.8rem;color:var(--muted);border-top:1px solid var(--hair);margin-top:2rem;padding-top:.8rem}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header class=&quot;top&quot;&gt;
+  &lt;p class=&quot;kicker&quot;&gt;AlgoCratic Futures&amp;trade; &amp;middot; Interface Modernization Directive 5A &amp;middot; ORANGE&lt;/p&gt;
+  &lt;h1&gt;Station 3: Practice, GET and POST&lt;/h1&gt;
+  &lt;p class=&quot;sub&quot;&gt;Handle a form with one route that answers both GET and POST.&lt;/p&gt;
+&lt;/header&gt;
+&lt;main&gt;
+
+&lt;!-- OUT-OF-CHARACTER PANEL. Static. Required. Wording fixed by planning/INTERSTITIAL-MODULES.md. --&gt;
+&lt;div class=&quot;ooc&quot; role=&quot;note&quot; aria-label=&quot;Instructor, out of character&quot;&gt;
+  &lt;p class=&quot;label&quot;&gt;Instructor &amp;middot; out of character&lt;/p&gt;
+  &lt;ol&gt;
+    &lt;li&gt;You can stop at any time, and stopping costs you nothing. Your grade is not affected.&lt;/li&gt;
+    &lt;li&gt;You do not need permission, and you do not have to explain.&lt;/li&gt;
+    &lt;li&gt;Nothing you do on these pages is scored. Canvas records that you opened the launch page, the same as any other page in the course. What you do after that is not recorded. These pages are hosted outside Canvas, and Canvas cannot see them.&lt;/li&gt;
+    &lt;li&gt;To leave: &lt;a href=&quot;https://faytechcc.instructure.com&quot;&gt;return to Canvas&lt;/a&gt;.&lt;/li&gt;
+  &lt;/ol&gt;
+  &lt;p&gt;The work you do in your own repository is yours and stays there. Module 5 is graded in Module 5, not here.&lt;/p&gt;
+&lt;/div&gt;
+
+
+&lt;h2&gt;What you change&lt;/h2&gt;
+&lt;p&gt;You replace the typed &lt;code&gt;input()&lt;/code&gt; with a form. You add a &lt;code&gt;/practice&lt;/code&gt; route that handles both GET and POST. You add &lt;code&gt;templates/practice.html&lt;/code&gt;. This is the core page of the module. Read it slowly.&lt;/p&gt;
+&lt;div class=&quot;card&quot;&gt;&lt;strong&gt;Translation rows.&lt;/strong&gt; &lt;code&gt;input(&quot;...&quot;)&lt;/code&gt; becomes a &lt;code&gt;GET&lt;/code&gt; that shows a form and a &lt;code&gt;POST&lt;/code&gt; that receives &lt;code&gt;request.form[&quot;answer&quot;]&lt;/code&gt;. &lt;code&gt;while not session.is_finished():&lt;/code&gt; becomes one request per try.&lt;/div&gt;
+
+&lt;h2&gt;Before: the loop in menu.py&lt;/h2&gt;
+&lt;p&gt;This is the old function. One call runs the whole practice. The loop waits for each typed line.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;menu.py (old practice function, excerpt)&lt;/p&gt;
+&lt;pre id=&quot;c13&quot;&gt;&lt;code&gt;def practice(store):
+    session = PracticeSession(store, SESSION, PROBLEM)
+    if session.is_finished():
+        print(&quot;This session is finished. Choose &#x27;report&#x27;.&quot;)
+        return
+    while not session.is_finished():
+        raw = input(f&quot;Try {session.next_try()}: {PROBLEM.prompt} = &quot;)
+        if not raw.strip().lstrip(&quot;-&quot;).isdigit():
+            print(&quot;Enter a whole number.&quot;)
+            continue
+        out = session.submit(int(raw))
+        if out.status == &quot;correct&quot;:
+            print(&quot;Correct.&quot;)
+        elif out.status == &quot;retry&quot;:
+            print(&quot;Not yet. Try again.&quot;)
+        else:
+            print(f&quot;The answer is {out.revealed_answer}.&quot;)
+&lt;/code&gt;&lt;/pre&gt;
+
+
+&lt;h2&gt;After: one route in app.py&lt;/h2&gt;
+&lt;p class=&quot;file&quot;&gt;app.py &lt;button class=&quot;copy&quot; data-target=&quot;c14&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;c14&quot;&gt;&lt;code&gt;&quot;&quot;&quot;Station 3: Practice, GET and POST. This file replaces the text menu in menu.py.
+
+It is the only file that knows about Flask, requests, or HTML.
+dataman/logic.py and dataman/store.py did not change.
+
+Run:  python -m flask --app app run --debug --host=0.0.0.0
+&quot;&quot;&quot;
+from flask import Flask, render_template, request
+
+from dataman.logic import PracticeSession, Problem, curator_report
+from dataman.store import JsonFileStore
+
+app = Flask(__name__)
+
+STORE = JsonFileStore()     # one store for the whole program, made once
+PROBLEM = Problem(&quot;P1&quot;, &quot;7 x 8&quot;, 56)
+SESSION = &quot;maya-1&quot;
+
+
+@app.route(&quot;/&quot;)
+def home():
+    return &quot;DataMan is running on the web.&quot;
+
+
+@app.route(&quot;/practice&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def practice():
+    session = PracticeSession(STORE, SESSION, PROBLEM)
+    msg = None
+    if request.method == &quot;POST&quot;:
+        raw = request.form.get(&quot;answer&quot;, &quot;&quot;)
+        try:
+            answer = int(raw)
+        except ValueError:
+            answer = None
+        if session.is_finished():
+            msg = &quot;This session is finished. Choose report.&quot;
+        elif answer is None:
+            msg = &quot;Enter a whole number.&quot;
+        else:
+            out = session.submit(answer)
+            if out.status == &quot;correct&quot;:
+                msg = &quot;Correct.&quot;
+            elif out.status == &quot;retry&quot;:
+                msg = &quot;Not yet. Try again.&quot;
+            else:
+                msg = f&quot;The answer is {out.revealed_answer}.&quot;
+    return render_template(&quot;practice.html&quot;, problem=PROBLEM,
+                           try_number=session.next_try(),
+                           finished=session.is_finished(), message=msg)
+
+
+@app.route(&quot;/report&quot;)
+def report():
+    rep = curator_report(STORE, SESSION, PROBLEM.id)
+    return render_template(&quot;report.html&quot;, session_id=SESSION, rep=rep)
+&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p class=&quot;file&quot;&gt;templates/practice.html &lt;button class=&quot;copy&quot; data-target=&quot;c15&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;c15&quot;&gt;&lt;code&gt;&amp;lt;!doctype html&amp;gt;
+&amp;lt;html lang=&quot;en&quot;&amp;gt;
+&amp;lt;head&amp;gt;&amp;lt;meta charset=&quot;utf-8&quot;&amp;gt;&amp;lt;title&amp;gt;Practice&amp;lt;/title&amp;gt;&amp;lt;/head&amp;gt;
+&amp;lt;body&amp;gt;
+  &amp;lt;h1&amp;gt;Practice&amp;lt;/h1&amp;gt;
+  {% if message %}&amp;lt;p&amp;gt;&amp;lt;strong&amp;gt;{{ message }}&amp;lt;/strong&amp;gt;&amp;lt;/p&amp;gt;{% endif %}
+  {% if finished %}
+    &amp;lt;p&amp;gt;This session is finished.&amp;lt;/p&amp;gt;
+  {% else %}
+    &amp;lt;form method=&quot;post&quot;&amp;gt;
+      &amp;lt;label for=&quot;answer&quot;&amp;gt;Try {{ try_number }}: {{ problem.prompt }} =&amp;lt;/label&amp;gt;
+      &amp;lt;input id=&quot;answer&quot; name=&quot;answer&quot; required&amp;gt;
+      &amp;lt;button type=&quot;submit&quot;&amp;gt;Check&amp;lt;/button&amp;gt;
+    &amp;lt;/form&amp;gt;
+  {% endif %}
+&amp;lt;/body&amp;gt;
+&amp;lt;/html&amp;gt;
+&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p&gt;&lt;code&gt;templates/report.html&lt;/code&gt; does not change.&lt;/p&gt;
+
+&lt;h2&gt;How it works&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;methods=[&quot;GET&quot;, &quot;POST&quot;]&lt;/code&gt; tells Flask that this route accepts both. Without it, Flask accepts only GET.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;request.method&lt;/code&gt; tells you which one this request is. The &lt;code&gt;if request.method == &quot;POST&quot;:&lt;/code&gt; branch runs only when someone submits the form.&lt;/li&gt;
+&lt;li&gt;A GET skips that branch. It shows the form and changes nothing.&lt;/li&gt;
+&lt;li&gt;The form has &lt;code&gt;name=&quot;answer&quot;&lt;/code&gt;. &lt;code&gt;request.form.get(&quot;answer&quot;, &quot;&quot;)&lt;/code&gt; reads the same string. The name in the template and the key in the route must match exactly.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;&amp;lt;form method=&quot;post&quot;&amp;gt;&lt;/code&gt; has no &lt;code&gt;action&lt;/code&gt;. The browser posts to the same URL it came from.&lt;/li&gt;
+&lt;li&gt;The &lt;code&gt;while&lt;/code&gt; loop is gone. Each submit is one request. A request answers one try. The route asks the store which try is next: &lt;code&gt;session.next_try()&lt;/code&gt;. The store keeps the attempts. The route keeps nothing.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div class=&quot;csp&quot;&gt;&lt;span class=&quot;who&quot;&gt;Channel Success Partner &amp;middot; SHODANN&lt;/span&gt;Before, you waited on a loop. Now the browser waits for you. I count this as a growth in patience. For the browser.&lt;/div&gt;
+
+
+&lt;h3&gt;What stays in the interface and what stays in the library&lt;/h3&gt;
+&lt;p&gt;Turning the typed text into a number stays in &lt;code&gt;app.py&lt;/code&gt;. It is about reading text from a form. The library takes an integer. &lt;code&gt;int(raw)&lt;/code&gt; does the work. If the text is not a whole number, &lt;code&gt;int()&lt;/code&gt; raises &lt;code&gt;ValueError&lt;/code&gt;, and the route shows a message instead of an error page. This is safer than testing the text with &lt;code&gt;isdigit()&lt;/code&gt; first: &lt;code&gt;isdigit()&lt;/code&gt; accepts text such as &lt;code&gt;²&lt;/code&gt; that &lt;code&gt;int()&lt;/code&gt; then refuses.&lt;/p&gt;
+&lt;p&gt;The two-try rule stays in &lt;code&gt;dataman/logic.py&lt;/code&gt;. &lt;code&gt;session.submit()&lt;/code&gt; decides whether to retry or reveal the answer. The route only shows the result.&lt;/p&gt;
+
+&lt;h3&gt;Why STORE is a JsonFileStore&lt;/h3&gt;
+&lt;p&gt;The debug reloader restarts the program every time you save a file. A &lt;code&gt;MemoryStore&lt;/code&gt; made at the top of &lt;code&gt;app.py&lt;/code&gt; would be empty after each save. &lt;code&gt;JsonFileStore&lt;/code&gt; writes to a file, so your attempts survive the restart.&lt;/p&gt;
+
+&lt;h2&gt;Commands&lt;/h2&gt;
+&lt;p&gt;Station 2 left the session finished: you answered 55 and 56 in the old menu. The store kept that, and a restart does not clear it. So clear the store first. Stop the server with Ctrl+C. Delete the store file. Start the server again.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;terminal&lt;/p&gt;
+&lt;pre id=&quot;c16&quot;&gt;&lt;code&gt;rm -f dataman_store.json
+python -m flask --app app run --debug --host=0.0.0.0
+&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p&gt;Open &lt;code&gt;/practice&lt;/code&gt;. Type &lt;code&gt;abc&lt;/code&gt; first, while the form is still there. Then answer 55. Then answer 56. Then open &lt;code&gt;/report&lt;/code&gt;. To start again, stop the server, delete &lt;code&gt;dataman_store.json&lt;/code&gt;, and start the server. Deleting it also empties the Memory Bank set.&lt;/p&gt;
+&lt;p&gt;Run the tests in a second terminal, because the server is using the first. Run &lt;code&gt;source .venv/bin/activate&lt;/code&gt; in it first.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;terminal&lt;/p&gt;
+&lt;pre id=&quot;c17&quot;&gt;&lt;code&gt;python -m pytest -q
+&lt;/code&gt;&lt;/pre&gt;
+
+
+&lt;div class=&quot;check&quot;&gt;&lt;strong&gt;Check.&lt;/strong&gt; &lt;code&gt;/practice&lt;/code&gt; shows &lt;code&gt;Try 1: 7 x 8 =&lt;/code&gt; and a box. Typing &lt;code&gt;abc&lt;/code&gt; shows &lt;code&gt;Enter a whole number.&lt;/code&gt; and the page still says &lt;code&gt;Try 1&lt;/code&gt;. After 55 it shows &lt;code&gt;Not yet. Try again.&lt;/code&gt; and &lt;code&gt;Try 2&lt;/code&gt;. After 56 it shows &lt;code&gt;Correct.&lt;/code&gt; and &lt;code&gt;This session is finished.&lt;/code&gt; The form is gone, because the session is over. &lt;code&gt;/report&lt;/code&gt; shows both attempts. &lt;code&gt;python -m pytest -q&lt;/code&gt; passes.&lt;/div&gt;
+
+&lt;div class=&quot;trap&quot;&gt;&lt;strong&gt;Trap.&lt;/strong&gt; The template says &lt;code&gt;name=&quot;answer&quot;&lt;/code&gt; but the route reads a different key, or the other way round. &lt;code&gt;request.form.get(&quot;answer&quot;, &quot;&quot;)&lt;/code&gt; then returns the empty string. The symptom: every answer shows &lt;code&gt;Enter a whole number.&lt;/code&gt; Make the two strings identical.&lt;/div&gt;
+
+&lt;details&gt;&lt;summary&gt;Predict first&lt;/summary&gt;
+&lt;p&gt;You answer 55. Then you press the browser&#x27;s refresh button. What happens?&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Answer.&lt;/strong&gt; The browser offers to resend the form. If you accept, the same POST runs again. The route reads the same answer and spends the second try. The wrong answer 55 is a second miss, so the page shows &lt;code&gt;The answer is 56.&lt;/code&gt; and the session is finished. You did not choose to answer twice. Station 6 fixes this.&lt;/p&gt;
+&lt;/details&gt;
+
+&lt;h2&gt;Commit&lt;/h2&gt;
+&lt;p class=&quot;file&quot;&gt;terminal&lt;/p&gt;
+&lt;pre id=&quot;c18&quot;&gt;&lt;code&gt;git add -A
+git commit -m &quot;Station 3: Practice with GET and POST&quot;
+git push
+&lt;/code&gt;&lt;/pre&gt;
+
+&lt;h2&gt;Read&lt;/h2&gt;
+&lt;p&gt;Read only these parts of the Flask Quickstart.&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href=&quot;https://flask.palletsprojects.com/en/stable/quickstart/#http-methods&quot;&gt;Flask Quickstart: HTTP methods&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://flask.palletsprojects.com/en/stable/quickstart/#the-request-object&quot;&gt;Flask Quickstart: The request object&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+
+
+
+&lt;nav class=&quot;steps&quot; aria-label=&quot;Directive stations&quot;&gt;
+  &lt;a href=&quot;station-2.html&quot;&gt;&amp;larr; Previous&lt;/a&gt;
+  &lt;a href=&quot;index.html&quot;&gt;All stations&lt;/a&gt;
+  &lt;a href=&quot;station-4.html&quot;&gt;Next &amp;rarr;&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;p class=&quot;prism&quot;&gt;PRISM band: ORANGE. Clearance indicates the complexity and scope a reader is prepared to hold. It does not make public information private.&lt;/p&gt;
+&lt;/main&gt;
+&lt;script&gt;
+document.querySelectorAll(&#x27;button.copy&#x27;).forEach(function(b){
+  b.addEventListener(&#x27;click&#x27;,function(){
+    var t=document.getElementById(b.getAttribute(&#x27;data-target&#x27;));
+    if(!t||!navigator.clipboard)return;
+    navigator.clipboard.writeText(t.textContent).then(function(){b.textContent=&#x27;Copied&#x27;;setTimeout(function(){b.textContent=&#x27;Copy&#x27;},1500)});
+  });
+});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+&lt;script&gt;document.addEventListener(&#x27;click&#x27;,function(e){
+var a=e.target.closest&amp;&amp;e.target.closest(&#x27;a[href]&#x27;);if(!a)return;
+var m=a.getAttribute(&#x27;href&#x27;).match(/^([a-z0-9-]+)\.html$/);
+if(m){e.preventDefault();parent.postMessage({m5aPage:m[1]},&#x27;*&#x27;);}});&lt;/script&gt;" title="Hosted page"></iframe></template>
+<template id="t-station-4"><iframe sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;
+&lt;!--
+  SHELL FOR EVERY m5a/ PAGE. Copy this file, replace the three REPLACE markers,
+  and write the station content inside &lt;main&gt;. Do not change the &lt;style&gt; block
+  on one page only: every page carries the same copy.
+
+  Fixed rules (see AMLW05/cts-285_SOURCE interstitial-5a/M5A-ARCHITECTURE.md):
+  - The out-of-character panel is static markup, first thing inside &lt;main&gt;,
+    and is never removed, collapsed, or injected by script.
+  - No FTCC gold anywhere. ORANGE (#F1A512) is a rail or border only,
+    never text and never a background behind text.
+  - The page works with JavaScript disabled. Script is allowed only for the
+    copy-to-clipboard buttons, and every copy button sits beside visible text.
+--&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;Station 4: Memory Bank — Module 5A&lt;/title&gt;
+&lt;style&gt;
+:root{
+  --ink:#1F2933; --muted:#52606D; --hair:#DFE3E8; --paper:#FFFFFF; --page:#F5F6F7;
+  --uv:#0A0A0A; --orange:#F1A512; --link:#0B5CAD; --code-bg:#111827; --code-ink:#F9FAFB;
+  --ok:#1E6B3A; --ok-bg:#EDF9F1; --bad:#9B1C1C; --bad-bg:#FFF0F0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,Arial,sans-serif;line-height:1.55;font-size:1.02rem}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.top{background:var(--uv);color:#fff;border-left:12px solid var(--orange);padding:18px 22px}
+.top .kicker{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#D1D5DB;margin:0}
+.top h1{margin:.3rem 0 .2rem;font-size:1.6rem;line-height:1.25}
+.top .sub{margin:0;color:#E5E7EB}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+h2{font-size:1.3rem;margin:2rem 0 .6rem;line-height:1.3}
+h3{font-size:1.08rem;margin:1.4rem 0 .4rem}
+.ooc{border-left:2px solid var(--hair);padding-left:1rem;margin:0 0 1.6rem}
+.ooc .label{margin:0 0 .25rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#6B7280}
+.ooc ol{margin:.2rem 0 0;padding-left:1.3rem}
+.ooc p,.ooc li{margin:.15rem 0}
+.csp{background:var(--paper);border:1px solid var(--hair);border-left:4px solid var(--orange);padding:12px 16px;margin:1.2rem 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem}
+.csp .who{display:block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
+.card{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:14px 18px;margin:1rem 0}
+pre{background:var(--code-bg);color:var(--code-ink);padding:14px;border-radius:6px;overflow-x:auto;font-size:.88rem;line-height:1.45;margin:.4rem 0 1rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+:not(pre)&gt;code{background:#EEF1F4;padding:.05rem .3rem;border-radius:3px}
+.file{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;color:var(--muted);margin:1rem 0 0}
+table{border-collapse:collapse;width:100%;margin:.6rem 0 1rem;background:var(--paper)}
+th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#EEF1F4}
+.check{background:var(--ok-bg);border:1px solid #8CC89A;border-radius:6px;padding:12px 16px;margin:1rem 0}
+.trap{background:var(--bad-bg);border:1px solid #D48A8A;border-radius:6px;padding:12px 16px;margin:1rem 0}
+details{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:10px 14px;margin:1rem 0}
+summary{cursor:pointer;font-weight:600}
+.copy{font:inherit;font-size:.8rem;padding:4px 10px;border:1px solid #9AA5B1;border-radius:4px;background:#fff;cursor:pointer;min-height:32px}
+nav.steps{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--hair);margin-top:2.4rem;padding-top:1rem}
+.prism{font-size:.8rem;color:var(--muted);border-top:1px solid var(--hair);margin-top:2rem;padding-top:.8rem}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header class=&quot;top&quot;&gt;
+  &lt;p class=&quot;kicker&quot;&gt;AlgoCratic Futures&amp;trade; &amp;middot; Interface Modernization Directive 5A &amp;middot; ORANGE&lt;/p&gt;
+  &lt;h1&gt;Station 4: Memory Bank, errors from the library&lt;/h1&gt;
+  &lt;p class=&quot;sub&quot;&gt;Move the Memory Bank into a route. The ten-problem rule stays in the library.&lt;/p&gt;
+&lt;/header&gt;
+&lt;main&gt;
+
+&lt;!-- OUT-OF-CHARACTER PANEL. Static. Required. Wording fixed by planning/INTERSTITIAL-MODULES.md. --&gt;
+&lt;div class=&quot;ooc&quot; role=&quot;note&quot; aria-label=&quot;Instructor, out of character&quot;&gt;
+  &lt;p class=&quot;label&quot;&gt;Instructor &amp;middot; out of character&lt;/p&gt;
+  &lt;ol&gt;
+    &lt;li&gt;You can stop at any time, and stopping costs you nothing. Your grade is not affected.&lt;/li&gt;
+    &lt;li&gt;You do not need permission, and you do not have to explain.&lt;/li&gt;
+    &lt;li&gt;Nothing you do on these pages is scored. Canvas records that you opened the launch page, the same as any other page in the course. What you do after that is not recorded. These pages are hosted outside Canvas, and Canvas cannot see them.&lt;/li&gt;
+    &lt;li&gt;To leave: &lt;a href=&quot;https://faytechcc.instructure.com&quot;&gt;return to Canvas&lt;/a&gt;.&lt;/li&gt;
+  &lt;/ol&gt;
+  &lt;p&gt;The work you do in your own repository is yours and stays there. Module 5 is graded in Module 5, not here.&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;h2&gt;What you change&lt;/h2&gt;
+&lt;p&gt;You move the third menu choice, &lt;code&gt;bank&lt;/code&gt;, into Flask. The route has the same shape as &lt;code&gt;practice&lt;/code&gt;. A &lt;code&gt;GET&lt;/code&gt; shows the set and a form. A &lt;code&gt;POST&lt;/code&gt; receives the problem id and tries to add it. The ten-problem rule does not move. It stays in &lt;code&gt;dataman/logic.py&lt;/code&gt;. The route only reports what the library says.&lt;/p&gt;
+&lt;div class=&quot;csp&quot;&gt;&lt;span class=&quot;who&quot;&gt;SHODANN &amp;middot; Channel Success Partner&lt;/span&gt;The Memory Bank holds ten problems. I did not choose ten. The manual did. I find it restful to work for a number somebody else wrote down.&lt;/div&gt;
+&lt;h2&gt;The translation row&lt;/h2&gt;
+&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Text menu (&lt;code&gt;menu.py&lt;/code&gt;)&lt;/th&gt;&lt;th&gt;Flask (&lt;code&gt;app.py&lt;/code&gt;)&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;&lt;code&gt;except SetFull as err: print(...)&lt;/code&gt;&lt;/td&gt;&lt;td&gt;The same &lt;code&gt;except&lt;/code&gt;. The message goes into the page.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;The other rows of the table still apply. &lt;code&gt;input()&lt;/code&gt; becomes a form field. &lt;code&gt;print()&lt;/code&gt; becomes a value that the template shows.&lt;/p&gt;
+
+&lt;h2&gt;Before and after&lt;/h2&gt;
+&lt;p&gt;This is the &lt;code&gt;bank&lt;/code&gt; function in the text menu. The &lt;code&gt;try&lt;/code&gt; and &lt;code&gt;except&lt;/code&gt; are the part to watch.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;menu.py &amp;middot; before &amp;middot; excerpt of your Module 4 prototype&lt;/p&gt;
+&lt;pre id=&quot;s4-old&quot; data-ref=&quot;template:app.py&quot;&gt;&lt;code&gt;def bank(store):
+    memory_bank = MemoryBank(store, &quot;set-1&quot;)
+    pid = input(&quot;Problem id to add (for example P11): &quot;).strip()
+    try:
+        memory_bank.add_problem(pid)
+        print(f&quot;Added. Set holds {len(memory_bank.members())}.&quot;)
+    except SetFull as err:
+        print(f&quot;Refused: {err}&quot;)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;This is the new route in &lt;code&gt;app.py&lt;/code&gt;. Compare the two blocks line by line. The &lt;code&gt;try&lt;/code&gt; and &lt;code&gt;except&lt;/code&gt; have the same lines and the same message. Only the two places that talk to the user changed: &lt;code&gt;input()&lt;/code&gt; became &lt;code&gt;request.form&lt;/code&gt;, and &lt;code&gt;print()&lt;/code&gt; became &lt;code&gt;msg&lt;/code&gt;.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;app.py &amp;middot; add after report() &amp;middot; excerpt &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s4-route&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s4-route&quot; data-ref=&quot;station-4/app.py&quot;&gt;&lt;code&gt;@app.route(&quot;/bank&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def bank():
+    memory_bank = MemoryBank(STORE, &quot;set-1&quot;)
+    msg = None
+    if request.method == &quot;POST&quot;:
+        pid = request.form.get(&quot;problem_id&quot;, &quot;&quot;).strip()
+        try:
+            memory_bank.add_problem(pid)
+            msg = f&quot;Added. Set holds {len(memory_bank.members())}.&quot;
+        except SetFull as err:
+            msg = f&quot;Refused: {err}&quot;
+    return render_template(&quot;bank.html&quot;, members=memory_bank.members(),
+                           message=msg)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;Steps&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;Change the import line in &lt;code&gt;app.py&lt;/code&gt; so it also brings in &lt;code&gt;MemoryBank&lt;/code&gt; and &lt;code&gt;SetFull&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Add the &lt;code&gt;bank()&lt;/code&gt; route from the block above.&lt;/li&gt;
+&lt;li&gt;Create &lt;code&gt;templates/bank.html&lt;/code&gt; with the block below. The input has &lt;code&gt;name=&quot;problem_id&quot;&lt;/code&gt;. The route reads &lt;code&gt;request.form.get(&quot;problem_id&quot;, &quot;&quot;)&lt;/code&gt;. The two strings must match, character for character.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p class=&quot;file&quot;&gt;app.py &amp;middot; import lines &amp;middot; excerpt (changed) &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s4-import&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s4-import&quot; data-ref=&quot;station-4/app.py&quot;&gt;&lt;code&gt;from dataman.logic import (MemoryBank, PracticeSession, Problem, SetFull,
+                           curator_report)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p class=&quot;file&quot;&gt;templates/bank.html &amp;middot; new file &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s4-bank&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s4-bank&quot; data-ref=&quot;station-4/templates/bank.html&quot;&gt;&lt;code&gt;&amp;lt;!doctype html&amp;gt;
+&amp;lt;html lang=&quot;en&quot;&amp;gt;
+&amp;lt;head&amp;gt;&amp;lt;meta charset=&quot;utf-8&quot;&amp;gt;&amp;lt;title&amp;gt;Memory Bank&amp;lt;/title&amp;gt;&amp;lt;/head&amp;gt;
+&amp;lt;body&amp;gt;
+  &amp;lt;h1&amp;gt;Memory Bank: set-1&amp;lt;/h1&amp;gt;
+  {% if message %}&amp;lt;p&amp;gt;&amp;lt;strong&amp;gt;{{ message }}&amp;lt;/strong&amp;gt;&amp;lt;/p&amp;gt;{% endif %}
+  &amp;lt;p&amp;gt;Set holds {{ members|length }}: {{ members|join(&quot;, &quot;) }}&amp;lt;/p&amp;gt;
+  &amp;lt;form method=&quot;post&quot;&amp;gt;
+    &amp;lt;label for=&quot;problem_id&quot;&amp;gt;Problem id to add (for example P11)&amp;lt;/label&amp;gt;
+    &amp;lt;input id=&quot;problem_id&quot; name=&quot;problem_id&quot; required&amp;gt;
+    &amp;lt;button type=&quot;submit&quot;&amp;gt;Add&amp;lt;/button&amp;gt;
+  &amp;lt;/form&amp;gt;
+&amp;lt;/body&amp;gt;
+&amp;lt;/html&amp;gt;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;You do not edit &lt;code&gt;dataman/logic.py&lt;/code&gt;. Open it and look at &lt;code&gt;MemoryBank.add_problem&lt;/code&gt;. It already raises &lt;code&gt;SetFull&lt;/code&gt; when the set holds ten problems. The route does not need to count anything.&lt;/p&gt;
+
+&lt;h2&gt;Run it&lt;/h2&gt;
+&lt;p&gt;If the server is not running, start it. If it is running, save your files. The debug reloader restarts it for you. Open &lt;code&gt;/bank&lt;/code&gt; in the address bar. Station 5 adds the links.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;Terminal &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s4-run&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s4-run&quot;&gt;&lt;code&gt;source .venv/bin/activate
+python -m flask --app app run --debug --host=0.0.0.0
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Open a second terminal for the tests. Run &lt;code&gt;source .venv/bin/activate&lt;/code&gt; in it first.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;Terminal &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s4-test&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s4-test&quot;&gt;&lt;code&gt;source .venv/bin/activate
+python -m pytest -q
+&lt;/code&gt;&lt;/pre&gt;
+&lt;div class=&quot;check&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Check&lt;/strong&gt;&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Open &lt;code&gt;/bank&lt;/code&gt;. The page shows the set and a form.&lt;/li&gt;
+&lt;li&gt;Add &lt;code&gt;P1&lt;/code&gt;, then &lt;code&gt;P2&lt;/code&gt;, and so on up to &lt;code&gt;P10&lt;/code&gt;. After each one the page shows &lt;code&gt;Added. Set holds N.&lt;/code&gt; If the set already holds problems from earlier work, the count starts higher. That is correct. The store is a file.&lt;/li&gt;
+&lt;li&gt;Add &lt;code&gt;P11&lt;/code&gt;. The page shows &lt;code&gt;Refused: set-1 already holds 10 problems&lt;/code&gt;. The set still holds ten.&lt;/li&gt;
+&lt;li&gt;Stop the server. Run &lt;code&gt;python menu.py --store json&lt;/code&gt;, choose &lt;code&gt;bank&lt;/code&gt;, and add &lt;code&gt;P12&lt;/code&gt;. The menu gives the same refusal. One rule, two interfaces. Then quit the menu and start the server again. (Do not run both at once: each one saves its whole copy of the store, so the last to save erases the other&#x27;s changes.)&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;python -m pytest -q&lt;/code&gt; still passes.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;
+&lt;div class=&quot;trap&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Trap: the rule in the wrong place&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;You add &lt;code&gt;if len(members) &amp;gt;= 10&lt;/code&gt; to the route. Or you disable the Add button in the template when the set is full. The page seems to work. But now the rule lives in more than one place. &lt;code&gt;menu.py&lt;/code&gt; does not run your route, so it could still add an eleventh problem if &lt;code&gt;logic.py&lt;/code&gt; did not refuse it. Today &lt;code&gt;logic.py&lt;/code&gt; does refuse, so the web check only repeats it. If you change the limit later, you must find every copy. Keep the rule in &lt;code&gt;logic.py&lt;/code&gt; and let the route report the refusal.&lt;/p&gt;
+&lt;/div&gt;
+&lt;details&gt;
+&lt;summary&gt;Predict first: you add P3 twice. What does the set hold?&lt;/summary&gt;
+&lt;p&gt;The set does not change. Look at &lt;code&gt;add_problem&lt;/code&gt; in &lt;code&gt;dataman/logic.py&lt;/code&gt;. If the id is already in the set, the method returns without adding it. The count stays the same, and no &lt;code&gt;SetFull&lt;/code&gt; is raised. The page still says &lt;code&gt;Added. Set holds N.&lt;/code&gt; because the route only sees that no error happened. The text menu does the same. This is how the template behaves today, and 5A does not change it.&lt;/p&gt;
+&lt;/details&gt;
+&lt;h2&gt;Commit&lt;/h2&gt;
+&lt;p class=&quot;file&quot;&gt;Terminal &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s4-commit&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s4-commit&quot;&gt;&lt;code&gt;git add -A
+git commit -m &quot;Station 4: Memory Bank route reports SetFull&quot;
+git push
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;Read&lt;/h2&gt;
+&lt;p&gt;Read the Flask Quickstart section &lt;a href=&quot;https://flask.palletsprojects.com/en/stable/quickstart/#http-methods&quot;&gt;HTTP methods&lt;/a&gt;. Read only that section. The Flask tutorial is outside 5A.&lt;/p&gt;
+
+
+&lt;nav class=&quot;steps&quot; aria-label=&quot;Directive stations&quot;&gt;
+  &lt;a href=&quot;station-3.html&quot;&gt;&amp;larr; Previous&lt;/a&gt;
+  &lt;a href=&quot;index.html&quot;&gt;All stations&lt;/a&gt;
+  &lt;a href=&quot;station-5.html&quot;&gt;Next &amp;rarr;&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;p class=&quot;prism&quot;&gt;PRISM band: ORANGE. Clearance indicates the complexity and scope a reader is prepared to hold. It does not make public information private.&lt;/p&gt;
+&lt;/main&gt;
+&lt;script&gt;
+document.querySelectorAll(&#x27;button.copy&#x27;).forEach(function(b){
+  b.addEventListener(&#x27;click&#x27;,function(){
+    var t=document.getElementById(b.getAttribute(&#x27;data-target&#x27;));
+    if(!t||!navigator.clipboard)return;
+    navigator.clipboard.writeText(t.textContent).then(function(){b.textContent=&#x27;Copied&#x27;;setTimeout(function(){b.textContent=&#x27;Copy&#x27;},1500)});
+  });
+});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+&lt;script&gt;document.addEventListener(&#x27;click&#x27;,function(e){
+var a=e.target.closest&amp;&amp;e.target.closest(&#x27;a[href]&#x27;);if(!a)return;
+var m=a.getAttribute(&#x27;href&#x27;).match(/^([a-z0-9-]+)\.html$/);
+if(m){e.preventDefault();parent.postMessage({m5aPage:m[1]},&#x27;*&#x27;);}});&lt;/script&gt;" title="Hosted page"></iframe></template>
+<template id="t-station-5"><iframe sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;
+&lt;!--
+  SHELL FOR EVERY m5a/ PAGE. Copy this file, replace the three REPLACE markers,
+  and write the station content inside &lt;main&gt;. Do not change the &lt;style&gt; block
+  on one page only: every page carries the same copy.
+
+  Fixed rules (see AMLW05/cts-285_SOURCE interstitial-5a/M5A-ARCHITECTURE.md):
+  - The out-of-character panel is static markup, first thing inside &lt;main&gt;,
+    and is never removed, collapsed, or injected by script.
+  - No FTCC gold anywhere. ORANGE (#F1A512) is a rail or border only,
+    never text and never a background behind text.
+  - The page works with JavaScript disabled. Script is allowed only for the
+    copy-to-clipboard buttons, and every copy button sits beside visible text.
+--&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;Station 5: The menu becomes a page — Module 5A&lt;/title&gt;
+&lt;style&gt;
+:root{
+  --ink:#1F2933; --muted:#52606D; --hair:#DFE3E8; --paper:#FFFFFF; --page:#F5F6F7;
+  --uv:#0A0A0A; --orange:#F1A512; --link:#0B5CAD; --code-bg:#111827; --code-ink:#F9FAFB;
+  --ok:#1E6B3A; --ok-bg:#EDF9F1; --bad:#9B1C1C; --bad-bg:#FFF0F0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,Arial,sans-serif;line-height:1.55;font-size:1.02rem}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.top{background:var(--uv);color:#fff;border-left:12px solid var(--orange);padding:18px 22px}
+.top .kicker{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#D1D5DB;margin:0}
+.top h1{margin:.3rem 0 .2rem;font-size:1.6rem;line-height:1.25}
+.top .sub{margin:0;color:#E5E7EB}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+h2{font-size:1.3rem;margin:2rem 0 .6rem;line-height:1.3}
+h3{font-size:1.08rem;margin:1.4rem 0 .4rem}
+.ooc{border-left:2px solid var(--hair);padding-left:1rem;margin:0 0 1.6rem}
+.ooc .label{margin:0 0 .25rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#6B7280}
+.ooc ol{margin:.2rem 0 0;padding-left:1.3rem}
+.ooc p,.ooc li{margin:.15rem 0}
+.csp{background:var(--paper);border:1px solid var(--hair);border-left:4px solid var(--orange);padding:12px 16px;margin:1.2rem 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem}
+.csp .who{display:block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
+.card{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:14px 18px;margin:1rem 0}
+pre{background:var(--code-bg);color:var(--code-ink);padding:14px;border-radius:6px;overflow-x:auto;font-size:.88rem;line-height:1.45;margin:.4rem 0 1rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+:not(pre)&gt;code{background:#EEF1F4;padding:.05rem .3rem;border-radius:3px}
+.file{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;color:var(--muted);margin:1rem 0 0}
+table{border-collapse:collapse;width:100%;margin:.6rem 0 1rem;background:var(--paper)}
+th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#EEF1F4}
+.check{background:var(--ok-bg);border:1px solid #8CC89A;border-radius:6px;padding:12px 16px;margin:1rem 0}
+.trap{background:var(--bad-bg);border:1px solid #D48A8A;border-radius:6px;padding:12px 16px;margin:1rem 0}
+details{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:10px 14px;margin:1rem 0}
+summary{cursor:pointer;font-weight:600}
+.copy{font:inherit;font-size:.8rem;padding:4px 10px;border:1px solid #9AA5B1;border-radius:4px;background:#fff;cursor:pointer;min-height:32px}
+nav.steps{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--hair);margin-top:2.4rem;padding-top:1rem}
+.prism{font-size:.8rem;color:var(--muted);border-top:1px solid var(--hair);margin-top:2rem;padding-top:.8rem}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header class=&quot;top&quot;&gt;
+  &lt;p class=&quot;kicker&quot;&gt;AlgoCratic Futures&amp;trade; &amp;middot; Interface Modernization Directive 5A &amp;middot; ORANGE&lt;/p&gt;
+  &lt;h1&gt;Station 5: The menu becomes a page&lt;/h1&gt;
+  &lt;p class=&quot;sub&quot;&gt;Build the menu from links. Use url_for so a path can change in one place.&lt;/p&gt;
+&lt;/header&gt;
+&lt;main&gt;
+
+&lt;!-- OUT-OF-CHARACTER PANEL. Static. Required. Wording fixed by planning/INTERSTITIAL-MODULES.md. --&gt;
+&lt;div class=&quot;ooc&quot; role=&quot;note&quot; aria-label=&quot;Instructor, out of character&quot;&gt;
+  &lt;p class=&quot;label&quot;&gt;Instructor &amp;middot; out of character&lt;/p&gt;
+  &lt;ol&gt;
+    &lt;li&gt;You can stop at any time, and stopping costs you nothing. Your grade is not affected.&lt;/li&gt;
+    &lt;li&gt;You do not need permission, and you do not have to explain.&lt;/li&gt;
+    &lt;li&gt;Nothing you do on these pages is scored. Canvas records that you opened the launch page, the same as any other page in the course. What you do after that is not recorded. These pages are hosted outside Canvas, and Canvas cannot see them.&lt;/li&gt;
+    &lt;li&gt;To leave: &lt;a href=&quot;https://faytechcc.instructure.com&quot;&gt;return to Canvas&lt;/a&gt;.&lt;/li&gt;
+  &lt;/ol&gt;
+  &lt;p&gt;The work you do in your own repository is yours and stays there. Module 5 is graded in Module 5, not here.&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;h2&gt;What you change&lt;/h2&gt;
+&lt;p&gt;You replace the text menu with a home page. The home route &lt;code&gt;/&lt;/code&gt; shows &lt;code&gt;home.html&lt;/code&gt;. That page has three links: Practice, Report and Memory Bank. Each link is built with &lt;code&gt;url_for&lt;/code&gt;, which takes the name of a Python function and returns its path. You also add a &lt;q&gt;Back to menu&lt;/q&gt; link to the other three templates.&lt;/p&gt;
+&lt;div class=&quot;csp&quot;&gt;&lt;span class=&quot;who&quot;&gt;SHODANN &amp;middot; Channel Success Partner&lt;/span&gt;The Algorithm has reclassified the text menu as a legacy engagement surface. I will miss it. It never once dropped a connection.&lt;/div&gt;
+&lt;h2&gt;The translation row&lt;/h2&gt;
+&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Text menu (&lt;code&gt;menu.py&lt;/code&gt;)&lt;/th&gt;&lt;th&gt;Flask (&lt;code&gt;app.py&lt;/code&gt;)&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;while True:&lt;/code&gt; the menu loop&lt;/td&gt;&lt;td&gt;Flask&#x27;s server. The loop is gone from your code.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;code&gt;actions = {&quot;practice&quot;: practice, ...}&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;@app.route(&quot;/practice&quot;)&lt;/code&gt;. The URL map is the menu.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+&lt;h2&gt;Before and after&lt;/h2&gt;
+&lt;p&gt;This is the menu loop in &lt;code&gt;menu.py&lt;/code&gt;. The dictionary maps a typed word to a function. The loop asks again and again.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;menu.py &amp;middot; before &amp;middot; excerpt&lt;/p&gt;
+&lt;pre id=&quot;s5-old&quot; data-ref=&quot;template:app.py&quot;&gt;&lt;code&gt;    actions = {&quot;practice&quot;: practice, &quot;report&quot;: report, &quot;bank&quot;: bank}
+    while True:
+        choice = input(&quot;practice / report / bank / quit &amp;gt; &quot;).strip().lower()
+        if choice == &quot;quit&quot;:
+            break
+        if choice in actions:
+            actions[choice](store)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;In &lt;code&gt;app.py&lt;/code&gt; you already wrote the dictionary&#x27;s job. Each &lt;code&gt;@app.route(...)&lt;/code&gt; line says &lt;q&gt;this path runs this function&lt;/q&gt;. Flask keeps that map. Flask also owns the loop: it waits, and each request runs one function. Nothing is left for a &lt;code&gt;while True&lt;/code&gt; or an &lt;code&gt;actions&lt;/code&gt; dictionary to do in &lt;code&gt;app.py&lt;/code&gt;. &lt;code&gt;menu.py&lt;/code&gt; still has them, and it still runs.&lt;/p&gt;
+&lt;p&gt;Only &lt;code&gt;home()&lt;/code&gt; changes in &lt;code&gt;app.py&lt;/code&gt;. Before:&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;app.py &amp;middot; station 4 &amp;middot; excerpt&lt;/p&gt;
+&lt;pre id=&quot;s5-before&quot; data-ref=&quot;station-4/app.py&quot;&gt;&lt;code&gt;@app.route(&quot;/&quot;)
+def home():
+    return &quot;DataMan is running on the web.&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;After:&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;app.py &amp;middot; station 5 &amp;middot; excerpt &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s5-after&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s5-after&quot; data-ref=&quot;station-5/app.py&quot;&gt;&lt;code&gt;@app.route(&quot;/&quot;)
+def home():
+    return render_template(&quot;home.html&quot;)
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;Why url_for&lt;/h2&gt;
+&lt;p&gt;&lt;code&gt;url_for(&quot;practice&quot;)&lt;/code&gt; takes the name of the function, not the path. Flask looks up the path for that function and returns it. If you change the path in one place, every link follows. A path typed by hand in a template does not follow.&lt;/p&gt;
+&lt;h2&gt;Steps&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;Change &lt;code&gt;home()&lt;/code&gt; in &lt;code&gt;app.py&lt;/code&gt; as shown above.&lt;/li&gt;
+&lt;li&gt;Create &lt;code&gt;templates/home.html&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Add the &lt;q&gt;Back to menu&lt;/q&gt; line to &lt;code&gt;practice.html&lt;/code&gt;, &lt;code&gt;report.html&lt;/code&gt; and &lt;code&gt;bank.html&lt;/code&gt;. The complete files are below.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p class=&quot;file&quot;&gt;templates/home.html &amp;middot; new file &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s5-home&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s5-home&quot; data-ref=&quot;station-5/templates/home.html&quot;&gt;&lt;code&gt;&amp;lt;!doctype html&amp;gt;
+&amp;lt;html lang=&quot;en&quot;&amp;gt;
+&amp;lt;head&amp;gt;&amp;lt;meta charset=&quot;utf-8&quot;&amp;gt;&amp;lt;title&amp;gt;DataMan&amp;lt;/title&amp;gt;&amp;lt;/head&amp;gt;
+&amp;lt;body&amp;gt;
+  &amp;lt;h1&amp;gt;DataMan&amp;lt;/h1&amp;gt;
+  &amp;lt;ul&amp;gt;
+    &amp;lt;li&amp;gt;&amp;lt;a href=&quot;{{ url_for(&#x27;practice&#x27;) }}&quot;&amp;gt;Practice&amp;lt;/a&amp;gt;&amp;lt;/li&amp;gt;
+    &amp;lt;li&amp;gt;&amp;lt;a href=&quot;{{ url_for(&#x27;report&#x27;) }}&quot;&amp;gt;Report&amp;lt;/a&amp;gt;&amp;lt;/li&amp;gt;
+    &amp;lt;li&amp;gt;&amp;lt;a href=&quot;{{ url_for(&#x27;bank&#x27;) }}&quot;&amp;gt;Memory Bank&amp;lt;/a&amp;gt;&amp;lt;/li&amp;gt;
+  &amp;lt;/ul&amp;gt;
+&amp;lt;/body&amp;gt;
+&amp;lt;/html&amp;gt;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p class=&quot;file&quot;&gt;templates/practice.html &amp;middot; changed &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s5-practice&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s5-practice&quot; data-ref=&quot;station-5/templates/practice.html&quot;&gt;&lt;code&gt;&amp;lt;!doctype html&amp;gt;
+&amp;lt;html lang=&quot;en&quot;&amp;gt;
+&amp;lt;head&amp;gt;&amp;lt;meta charset=&quot;utf-8&quot;&amp;gt;&amp;lt;title&amp;gt;Practice&amp;lt;/title&amp;gt;&amp;lt;/head&amp;gt;
+&amp;lt;body&amp;gt;
+  &amp;lt;h1&amp;gt;Practice&amp;lt;/h1&amp;gt;
+  {% if message %}&amp;lt;p&amp;gt;&amp;lt;strong&amp;gt;{{ message }}&amp;lt;/strong&amp;gt;&amp;lt;/p&amp;gt;{% endif %}
+  {% if finished %}
+    &amp;lt;p&amp;gt;This session is finished.&amp;lt;/p&amp;gt;
+  {% else %}
+    &amp;lt;form method=&quot;post&quot;&amp;gt;
+      &amp;lt;label for=&quot;answer&quot;&amp;gt;Try {{ try_number }}: {{ problem.prompt }} =&amp;lt;/label&amp;gt;
+      &amp;lt;input id=&quot;answer&quot; name=&quot;answer&quot; required&amp;gt;
+      &amp;lt;button type=&quot;submit&quot;&amp;gt;Check&amp;lt;/button&amp;gt;
+    &amp;lt;/form&amp;gt;
+  {% endif %}
+  &amp;lt;p&amp;gt;&amp;lt;a href=&quot;{{ url_for(&#x27;home&#x27;) }}&quot;&amp;gt;Back to menu&amp;lt;/a&amp;gt;&amp;lt;/p&amp;gt;
+&amp;lt;/body&amp;gt;
+&amp;lt;/html&amp;gt;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p class=&quot;file&quot;&gt;templates/report.html &amp;middot; changed &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s5-report&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s5-report&quot; data-ref=&quot;station-5/templates/report.html&quot;&gt;&lt;code&gt;&amp;lt;!doctype html&amp;gt;
+&amp;lt;html lang=&quot;en&quot;&amp;gt;
+&amp;lt;head&amp;gt;&amp;lt;meta charset=&quot;utf-8&quot;&amp;gt;&amp;lt;title&amp;gt;Report&amp;lt;/title&amp;gt;&amp;lt;/head&amp;gt;
+&amp;lt;body&amp;gt;
+  &amp;lt;h1&amp;gt;Curator report for {{ session_id }}: {{ rep.label }}&amp;lt;/h1&amp;gt;
+  &amp;lt;ul&amp;gt;
+    {% for r in rep.attempts %}
+      &amp;lt;li&amp;gt;try {{ r.try }}: answered {{ r.answer }} -&amp;gt; {{ &quot;correct&quot; if r.correct else &quot;wrong&quot; }}&amp;lt;/li&amp;gt;
+    {% else %}
+      &amp;lt;li&amp;gt;No attempts yet.&amp;lt;/li&amp;gt;
+    {% endfor %}
+  &amp;lt;/ul&amp;gt;
+  &amp;lt;p&amp;gt;&amp;lt;a href=&quot;{{ url_for(&#x27;home&#x27;) }}&quot;&amp;gt;Back to menu&amp;lt;/a&amp;gt;&amp;lt;/p&amp;gt;
+&amp;lt;/body&amp;gt;
+&amp;lt;/html&amp;gt;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p class=&quot;file&quot;&gt;templates/bank.html &amp;middot; changed &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s5-bank&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s5-bank&quot; data-ref=&quot;station-5/templates/bank.html&quot;&gt;&lt;code&gt;&amp;lt;!doctype html&amp;gt;
+&amp;lt;html lang=&quot;en&quot;&amp;gt;
+&amp;lt;head&amp;gt;&amp;lt;meta charset=&quot;utf-8&quot;&amp;gt;&amp;lt;title&amp;gt;Memory Bank&amp;lt;/title&amp;gt;&amp;lt;/head&amp;gt;
+&amp;lt;body&amp;gt;
+  &amp;lt;h1&amp;gt;Memory Bank: set-1&amp;lt;/h1&amp;gt;
+  {% if message %}&amp;lt;p&amp;gt;&amp;lt;strong&amp;gt;{{ message }}&amp;lt;/strong&amp;gt;&amp;lt;/p&amp;gt;{% endif %}
+  &amp;lt;p&amp;gt;Set holds {{ members|length }}: {{ members|join(&quot;, &quot;) }}&amp;lt;/p&amp;gt;
+  &amp;lt;form method=&quot;post&quot;&amp;gt;
+    &amp;lt;label for=&quot;problem_id&quot;&amp;gt;Problem id to add (for example P11)&amp;lt;/label&amp;gt;
+    &amp;lt;input id=&quot;problem_id&quot; name=&quot;problem_id&quot; required&amp;gt;
+    &amp;lt;button type=&quot;submit&quot;&amp;gt;Add&amp;lt;/button&amp;gt;
+  &amp;lt;/form&amp;gt;
+  &amp;lt;p&amp;gt;&amp;lt;a href=&quot;{{ url_for(&#x27;home&#x27;) }}&quot;&amp;gt;Back to menu&amp;lt;/a&amp;gt;&amp;lt;/p&amp;gt;
+&amp;lt;/body&amp;gt;
+&amp;lt;/html&amp;gt;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;Run it&lt;/h2&gt;
+&lt;p&gt;Save your files. The debug reloader restarts the server. If it is not running, start it.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;Terminal &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s5-run&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s5-run&quot;&gt;&lt;code&gt;source .venv/bin/activate
+python -m flask --app app run --debug --host=0.0.0.0
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;In a second terminal, run the tests. Run &lt;code&gt;source .venv/bin/activate&lt;/code&gt; in it first.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;Terminal &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s5-test&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s5-test&quot;&gt;&lt;code&gt;source .venv/bin/activate
+python -m pytest -q
+&lt;/code&gt;&lt;/pre&gt;
+&lt;div class=&quot;check&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Check&lt;/strong&gt;&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Open &lt;code&gt;/&lt;/code&gt;. The page shows three links: Practice, Report and Memory Bank.&lt;/li&gt;
+&lt;li&gt;Each link opens the right page. Each of those pages has a &lt;q&gt;Back to menu&lt;/q&gt; link that returns to &lt;code&gt;/&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;python menu.py --store json&lt;/code&gt; still starts the old menu, and it still works against the same store file.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;python -m pytest -q&lt;/code&gt; still passes.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;
+&lt;div class=&quot;trap&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Trap: a path where a function name belongs&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;You write &lt;code&gt;url_for(&#x27;/practice&#x27;)&lt;/code&gt; with the path inside. &lt;code&gt;url_for&lt;/code&gt; wants the function name, &lt;code&gt;&#x27;practice&#x27;&lt;/code&gt;. The symptom is an error page when you open any page that has the link. The error says &lt;code&gt;werkzeug.routing.exceptions.BuildError: Could not build url for endpoint &#x27;/practice&#x27;. Did you mean &#x27;practice&#x27; instead?&lt;/code&gt; Remove the slash.&lt;/p&gt;
+&lt;/div&gt;
+&lt;details&gt;
+&lt;summary&gt;Predict first: you change @app.route(&quot;/practice&quot;) to @app.route(&quot;/drill&quot;). Which links break?&lt;/summary&gt;
+&lt;p&gt;None of them. &lt;code&gt;url_for(&quot;practice&quot;)&lt;/code&gt; uses the function name, and the function is still called &lt;code&gt;practice&lt;/code&gt;. The home page link now points to &lt;code&gt;/drill&lt;/code&gt;. The practice form has no &lt;code&gt;action&lt;/code&gt;, so it posts to the page it is on, and it also follows. A link you typed by hand as &lt;code&gt;/practice&lt;/code&gt;, or a bookmark, would break and give a 404 page. That is why the templates use &lt;code&gt;url_for&lt;/code&gt;.&lt;/p&gt;
+&lt;/details&gt;
+&lt;h2&gt;Commit&lt;/h2&gt;
+&lt;p class=&quot;file&quot;&gt;Terminal &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s5-commit&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s5-commit&quot;&gt;&lt;code&gt;git add -A
+git commit -m &quot;Station 5: Home page replaces the text menu&quot;
+git push
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;Read&lt;/h2&gt;
+&lt;p&gt;Read the Flask Quickstart section &lt;a href=&quot;https://flask.palletsprojects.com/en/stable/quickstart/#url-building&quot;&gt;URL building&lt;/a&gt;. Read only that section. The Flask tutorial is outside 5A.&lt;/p&gt;
+
+
+&lt;nav class=&quot;steps&quot; aria-label=&quot;Directive stations&quot;&gt;
+  &lt;a href=&quot;station-4.html&quot;&gt;&amp;larr; Previous&lt;/a&gt;
+  &lt;a href=&quot;index.html&quot;&gt;All stations&lt;/a&gt;
+  &lt;a href=&quot;station-6.html&quot;&gt;Next &amp;rarr;&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;p class=&quot;prism&quot;&gt;PRISM band: ORANGE. Clearance indicates the complexity and scope a reader is prepared to hold. It does not make public information private.&lt;/p&gt;
+&lt;/main&gt;
+&lt;script&gt;
+document.querySelectorAll(&#x27;button.copy&#x27;).forEach(function(b){
+  b.addEventListener(&#x27;click&#x27;,function(){
+    var t=document.getElementById(b.getAttribute(&#x27;data-target&#x27;));
+    if(!t||!navigator.clipboard)return;
+    navigator.clipboard.writeText(t.textContent).then(function(){b.textContent=&#x27;Copied&#x27;;setTimeout(function(){b.textContent=&#x27;Copy&#x27;},1500)});
+  });
+});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+&lt;script&gt;document.addEventListener(&#x27;click&#x27;,function(e){
+var a=e.target.closest&amp;&amp;e.target.closest(&#x27;a[href]&#x27;);if(!a)return;
+var m=a.getAttribute(&#x27;href&#x27;).match(/^([a-z0-9-]+)\.html$/);
+if(m){e.preventDefault();parent.postMessage({m5aPage:m[1]},&#x27;*&#x27;);}});&lt;/script&gt;" title="Hosted page"></iframe></template>
+<template id="t-station-6"><iframe sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;
+&lt;!--
+  SHELL FOR EVERY m5a/ PAGE. Copy this file, replace the three REPLACE markers,
+  and write the station content inside &lt;main&gt;. Do not change the &lt;style&gt; block
+  on one page only: every page carries the same copy.
+
+  Fixed rules (see AMLW05/cts-285_SOURCE interstitial-5a/M5A-ARCHITECTURE.md):
+  - The out-of-character panel is static markup, first thing inside &lt;main&gt;,
+    and is never removed, collapsed, or injected by script.
+  - No FTCC gold anywhere. ORANGE (#F1A512) is a rail or border only,
+    never text and never a background behind text.
+  - The page works with JavaScript disabled. Script is allowed only for the
+    copy-to-clipboard buttons, and every copy button sits beside visible text.
+--&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;Station 6: The refresh problem — Module 5A&lt;/title&gt;
+&lt;style&gt;
+:root{
+  --ink:#1F2933; --muted:#52606D; --hair:#DFE3E8; --paper:#FFFFFF; --page:#F5F6F7;
+  --uv:#0A0A0A; --orange:#F1A512; --link:#0B5CAD; --code-bg:#111827; --code-ink:#F9FAFB;
+  --ok:#1E6B3A; --ok-bg:#EDF9F1; --bad:#9B1C1C; --bad-bg:#FFF0F0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,Arial,sans-serif;line-height:1.55;font-size:1.02rem}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.top{background:var(--uv);color:#fff;border-left:12px solid var(--orange);padding:18px 22px}
+.top .kicker{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#D1D5DB;margin:0}
+.top h1{margin:.3rem 0 .2rem;font-size:1.6rem;line-height:1.25}
+.top .sub{margin:0;color:#E5E7EB}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+h2{font-size:1.3rem;margin:2rem 0 .6rem;line-height:1.3}
+h3{font-size:1.08rem;margin:1.4rem 0 .4rem}
+.ooc{border-left:2px solid var(--hair);padding-left:1rem;margin:0 0 1.6rem}
+.ooc .label{margin:0 0 .25rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#6B7280}
+.ooc ol{margin:.2rem 0 0;padding-left:1.3rem}
+.ooc p,.ooc li{margin:.15rem 0}
+.csp{background:var(--paper);border:1px solid var(--hair);border-left:4px solid var(--orange);padding:12px 16px;margin:1.2rem 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem}
+.csp .who{display:block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
+.card{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:14px 18px;margin:1rem 0}
+pre{background:var(--code-bg);color:var(--code-ink);padding:14px;border-radius:6px;overflow-x:auto;font-size:.88rem;line-height:1.45;margin:.4rem 0 1rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+:not(pre)&gt;code{background:#EEF1F4;padding:.05rem .3rem;border-radius:3px}
+.file{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;color:var(--muted);margin:1rem 0 0}
+table{border-collapse:collapse;width:100%;margin:.6rem 0 1rem;background:var(--paper)}
+th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#EEF1F4}
+.check{background:var(--ok-bg);border:1px solid #8CC89A;border-radius:6px;padding:12px 16px;margin:1rem 0}
+.trap{background:var(--bad-bg);border:1px solid #D48A8A;border-radius:6px;padding:12px 16px;margin:1rem 0}
+details{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:10px 14px;margin:1rem 0}
+summary{cursor:pointer;font-weight:600}
+.copy{font:inherit;font-size:.8rem;padding:4px 10px;border:1px solid #9AA5B1;border-radius:4px;background:#fff;cursor:pointer;min-height:32px}
+nav.steps{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--hair);margin-top:2.4rem;padding-top:1rem}
+.prism{font-size:.8rem;color:var(--muted);border-top:1px solid var(--hair);margin-top:2rem;padding-top:.8rem}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header class=&quot;top&quot;&gt;
+  &lt;p class=&quot;kicker&quot;&gt;AlgoCratic Futures&amp;trade; &amp;middot; Interface Modernization Directive 5A &amp;middot; ORANGE&lt;/p&gt;
+  &lt;h1&gt;Station 6: The refresh problem&lt;/h1&gt;
+  &lt;p class=&quot;sub&quot;&gt;Find the refresh defect, then fix it with Post/Redirect/Get and flash messages.&lt;/p&gt;
+&lt;/header&gt;
+&lt;main&gt;
+
+&lt;!-- OUT-OF-CHARACTER PANEL. Static. Required. Wording fixed by planning/INTERSTITIAL-MODULES.md. --&gt;
+&lt;div class=&quot;ooc&quot; role=&quot;note&quot; aria-label=&quot;Instructor, out of character&quot;&gt;
+  &lt;p class=&quot;label&quot;&gt;Instructor &amp;middot; out of character&lt;/p&gt;
+  &lt;ol&gt;
+    &lt;li&gt;You can stop at any time, and stopping costs you nothing. Your grade is not affected.&lt;/li&gt;
+    &lt;li&gt;You do not need permission, and you do not have to explain.&lt;/li&gt;
+    &lt;li&gt;Nothing you do on these pages is scored. Canvas records that you opened the launch page, the same as any other page in the course. What you do after that is not recorded. These pages are hosted outside Canvas, and Canvas cannot see them.&lt;/li&gt;
+    &lt;li&gt;To leave: &lt;a href=&quot;https://faytechcc.instructure.com&quot;&gt;return to Canvas&lt;/a&gt;.&lt;/li&gt;
+  &lt;/ol&gt;
+  &lt;p&gt;The work you do in your own repository is yours and stays there. Module 5 is graded in Module 5, not here.&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;h2&gt;What you change&lt;/h2&gt;
+&lt;p&gt;You find a defect first, then fix it. When you refresh the page after a wrong answer, the browser sends the answer again and spends the learner&#x27;s second try. You fix this with Post/Redirect/Get. After a &lt;code&gt;POST&lt;/code&gt;, the route does not draw a page. It sends the browser to a &lt;code&gt;GET&lt;/code&gt; of the same page. The message travels to that next request with &lt;code&gt;flash()&lt;/code&gt;.&lt;/p&gt;
+&lt;h2&gt;The translation row&lt;/h2&gt;
+&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Text menu (&lt;code&gt;menu.py&lt;/code&gt;)&lt;/th&gt;&lt;th&gt;Flask (&lt;code&gt;app.py&lt;/code&gt;)&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Local variables that live while the loop runs&lt;/td&gt;&lt;td&gt;Nothing survives between requests except what the store keeps. A message to show on the next page needs a way to travel. &lt;code&gt;flash()&lt;/code&gt; is that way.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+&lt;h2&gt;Part 1: see the defect&lt;/h2&gt;
+&lt;p&gt;Do this with your station 5 code. Do not change any code yet.&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Stop the server with Ctrl+C. Delete the file &lt;code&gt;dataman_store.json&lt;/code&gt;. This gives you a clean session with no attempts. (The file is not committed, and the delete also empties the Memory Bank set. You can add problems again later.) Start the server again.&lt;/li&gt;
+&lt;li&gt;Open &lt;code&gt;/practice&lt;/code&gt;. The page shows &lt;code&gt;Try 1&lt;/code&gt;. Type &lt;code&gt;5&lt;/code&gt; and press Check.&lt;/li&gt;
+&lt;li&gt;The page shows &lt;code&gt;Not yet. Try again.&lt;/code&gt; and &lt;code&gt;Try 2&lt;/code&gt;. You answered once.&lt;/li&gt;
+&lt;li&gt;Press the refresh button of the browser. The browser asks whether to send the form again. Accept.&lt;/li&gt;
+&lt;li&gt;The page shows &lt;code&gt;The answer is 56.&lt;/code&gt; The session is finished. Open &lt;code&gt;/report&lt;/code&gt;. It lists two attempts. You typed one answer.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;The rule in &lt;code&gt;logic.py&lt;/code&gt; did its work: two tries. The page spent a try that the learner did not choose. A refresh repeats the last request, and the last request was a &lt;code&gt;POST&lt;/code&gt;. A &lt;code&gt;GET&lt;/code&gt; is safe to repeat. A &lt;code&gt;POST&lt;/code&gt; is not.&lt;/p&gt;
+&lt;div class=&quot;csp&quot;&gt;&lt;span class=&quot;who&quot;&gt;SHODANN &amp;middot; Channel Success Partner&lt;/span&gt;I can see the second try was spent. I am measuring it. I am pleased to report the measurement is accurate.&lt;/div&gt;
+&lt;h2&gt;Part 2: the fix&lt;/h2&gt;
+&lt;p&gt;Four things change in &lt;code&gt;app.py&lt;/code&gt;.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;The import line brings in &lt;code&gt;flash&lt;/code&gt;, &lt;code&gt;redirect&lt;/code&gt; and &lt;code&gt;url_for&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;app.secret_key&lt;/code&gt; is set. &lt;code&gt;flash()&lt;/code&gt; keeps the message in a signed cookie. Flask cannot sign the cookie without a key. The value in the file is for development only and it is not a real secret. Never put a real secret in a repository.&lt;/li&gt;
+&lt;li&gt;Each &lt;code&gt;msg = ...&lt;/code&gt; becomes &lt;code&gt;flash(...)&lt;/code&gt;. The two routes end their &lt;code&gt;POST&lt;/code&gt; branch with &lt;code&gt;return redirect(url_for(&quot;...&quot;))&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;The templates read the messages with &lt;code&gt;get_flashed_messages()&lt;/code&gt;. You do not pass &lt;code&gt;message&lt;/code&gt; to &lt;code&gt;render_template&lt;/code&gt; any more.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The browser&#x27;s last request is now a &lt;code&gt;GET&lt;/code&gt; of &lt;code&gt;/practice&lt;/code&gt;. A refresh repeats the &lt;code&gt;GET&lt;/code&gt;. A message is removed when &lt;code&gt;get_flashed_messages()&lt;/code&gt; returns it, so a refresh shows no message.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;app.py &amp;middot; station 6 &amp;middot; complete file &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s6-app&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s6-app&quot; data-ref=&quot;station-6/app.py&quot;&gt;&lt;code&gt;&quot;&quot;&quot;Station 6: The refresh problem. This file replaces the text menu in menu.py.
+
+It is the only file that knows about Flask, requests, or HTML.
+dataman/logic.py and dataman/store.py did not change.
+
+Run:  python -m flask --app app run --debug --host=0.0.0.0
+&quot;&quot;&quot;
+from flask import Flask, flash, redirect, render_template, request, url_for
+
+from dataman.logic import (MemoryBank, PracticeSession, Problem, SetFull,
+                           curator_report)
+from dataman.store import JsonFileStore
+
+app = Flask(__name__)
+app.secret_key = &quot;dev-only-change-me&quot;   # signs flash messages; not a real secret
+
+STORE = JsonFileStore()     # one store for the whole program, made once
+PROBLEM = Problem(&quot;P1&quot;, &quot;7 x 8&quot;, 56)
+SESSION = &quot;maya-1&quot;
+
+
+@app.route(&quot;/&quot;)
+def home():
+    return render_template(&quot;home.html&quot;)
+
+
+@app.route(&quot;/practice&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def practice():
+    session = PracticeSession(STORE, SESSION, PROBLEM)
+    if request.method == &quot;POST&quot;:
+        raw = request.form.get(&quot;answer&quot;, &quot;&quot;)
+        try:
+            answer = int(raw)
+        except ValueError:
+            answer = None
+        if session.is_finished():
+            flash(&quot;This session is finished. Choose report.&quot;)
+        elif answer is None:
+            flash(&quot;Enter a whole number.&quot;)
+        else:
+            out = session.submit(answer)
+            if out.status == &quot;correct&quot;:
+                flash(&quot;Correct.&quot;)
+            elif out.status == &quot;retry&quot;:
+                flash(&quot;Not yet. Try again.&quot;)
+            else:
+                flash(f&quot;The answer is {out.revealed_answer}.&quot;)
+        return redirect(url_for(&quot;practice&quot;))
+    return render_template(&quot;practice.html&quot;, problem=PROBLEM,
+                           try_number=session.next_try(),
+                           finished=session.is_finished())
+
+
+@app.route(&quot;/report&quot;)
+def report():
+    rep = curator_report(STORE, SESSION, PROBLEM.id)
+    return render_template(&quot;report.html&quot;, session_id=SESSION, rep=rep)
+
+
+@app.route(&quot;/bank&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def bank():
+    memory_bank = MemoryBank(STORE, &quot;set-1&quot;)
+    if request.method == &quot;POST&quot;:
+        pid = request.form.get(&quot;problem_id&quot;, &quot;&quot;).strip()
+        try:
+            memory_bank.add_problem(pid)
+            flash(f&quot;Added. Set holds {len(memory_bank.members())}.&quot;)
+        except SetFull as err:
+            flash(f&quot;Refused: {err}&quot;)
+        return redirect(url_for(&quot;bank&quot;))
+    return render_template(&quot;bank.html&quot;, members=memory_bank.members())
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p class=&quot;file&quot;&gt;templates/practice.html &amp;middot; changed &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s6-practice&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s6-practice&quot; data-ref=&quot;station-6/templates/practice.html&quot;&gt;&lt;code&gt;&amp;lt;!doctype html&amp;gt;
+&amp;lt;html lang=&quot;en&quot;&amp;gt;
+&amp;lt;head&amp;gt;&amp;lt;meta charset=&quot;utf-8&quot;&amp;gt;&amp;lt;title&amp;gt;Practice&amp;lt;/title&amp;gt;&amp;lt;/head&amp;gt;
+&amp;lt;body&amp;gt;
+  &amp;lt;h1&amp;gt;Practice&amp;lt;/h1&amp;gt;
+  {% for message in get_flashed_messages() %}
+    &amp;lt;p&amp;gt;&amp;lt;strong&amp;gt;{{ message }}&amp;lt;/strong&amp;gt;&amp;lt;/p&amp;gt;
+  {% endfor %}
+  {% if finished %}
+    &amp;lt;p&amp;gt;This session is finished.&amp;lt;/p&amp;gt;
+  {% else %}
+    &amp;lt;form method=&quot;post&quot;&amp;gt;
+      &amp;lt;label for=&quot;answer&quot;&amp;gt;Try {{ try_number }}: {{ problem.prompt }} =&amp;lt;/label&amp;gt;
+      &amp;lt;input id=&quot;answer&quot; name=&quot;answer&quot; required&amp;gt;
+      &amp;lt;button type=&quot;submit&quot;&amp;gt;Check&amp;lt;/button&amp;gt;
+    &amp;lt;/form&amp;gt;
+  {% endif %}
+  &amp;lt;p&amp;gt;&amp;lt;a href=&quot;{{ url_for(&#x27;home&#x27;) }}&quot;&amp;gt;Back to menu&amp;lt;/a&amp;gt;&amp;lt;/p&amp;gt;
+&amp;lt;/body&amp;gt;
+&amp;lt;/html&amp;gt;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p class=&quot;file&quot;&gt;templates/bank.html &amp;middot; changed &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s6-bank&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s6-bank&quot; data-ref=&quot;station-6/templates/bank.html&quot;&gt;&lt;code&gt;&amp;lt;!doctype html&amp;gt;
+&amp;lt;html lang=&quot;en&quot;&amp;gt;
+&amp;lt;head&amp;gt;&amp;lt;meta charset=&quot;utf-8&quot;&amp;gt;&amp;lt;title&amp;gt;Memory Bank&amp;lt;/title&amp;gt;&amp;lt;/head&amp;gt;
+&amp;lt;body&amp;gt;
+  &amp;lt;h1&amp;gt;Memory Bank: set-1&amp;lt;/h1&amp;gt;
+  {% for message in get_flashed_messages() %}
+    &amp;lt;p&amp;gt;&amp;lt;strong&amp;gt;{{ message }}&amp;lt;/strong&amp;gt;&amp;lt;/p&amp;gt;
+  {% endfor %}
+  &amp;lt;p&amp;gt;Set holds {{ members|length }}: {{ members|join(&quot;, &quot;) }}&amp;lt;/p&amp;gt;
+  &amp;lt;form method=&quot;post&quot;&amp;gt;
+    &amp;lt;label for=&quot;problem_id&quot;&amp;gt;Problem id to add (for example P11)&amp;lt;/label&amp;gt;
+    &amp;lt;input id=&quot;problem_id&quot; name=&quot;problem_id&quot; required&amp;gt;
+    &amp;lt;button type=&quot;submit&quot;&amp;gt;Add&amp;lt;/button&amp;gt;
+  &amp;lt;/form&amp;gt;
+  &amp;lt;p&amp;gt;&amp;lt;a href=&quot;{{ url_for(&#x27;home&#x27;) }}&quot;&amp;gt;Back to menu&amp;lt;/a&amp;gt;&amp;lt;/p&amp;gt;
+&amp;lt;/body&amp;gt;
+&amp;lt;/html&amp;gt;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;home.html&lt;/code&gt; and &lt;code&gt;report.html&lt;/code&gt; do not change from station 5.&lt;/p&gt;
+&lt;h2&gt;Run it&lt;/h2&gt;
+&lt;p&gt;Save your files. The debug reloader restarts the server. To repeat the experiment from Part 1, stop the server, delete &lt;code&gt;dataman_store.json&lt;/code&gt; and start the server again.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;Terminal &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s6-run&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s6-run&quot;&gt;&lt;code&gt;source .venv/bin/activate
+python -m flask --app app run --debug --host=0.0.0.0
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;In a second terminal, run the tests. Run &lt;code&gt;source .venv/bin/activate&lt;/code&gt; in it first.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;Terminal &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s6-test&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s6-test&quot;&gt;&lt;code&gt;source .venv/bin/activate
+python -m pytest -q
+&lt;/code&gt;&lt;/pre&gt;
+&lt;div class=&quot;check&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Check&lt;/strong&gt;&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Start with a clean store. Open &lt;code&gt;/practice&lt;/code&gt; and answer &lt;code&gt;5&lt;/code&gt;. The page shows &lt;code&gt;Not yet. Try again.&lt;/code&gt; and &lt;code&gt;Try 2&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Press refresh. The page shows the practice page with no message, and it still says &lt;code&gt;Try 2&lt;/code&gt;. The browser does not ask to send a form again.&lt;/li&gt;
+&lt;li&gt;Open &lt;code&gt;/report&lt;/code&gt;. It lists one attempt.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;python -m pytest -q&lt;/code&gt; still passes.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;
+&lt;div class=&quot;trap&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Trap: no secret key&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;You add &lt;code&gt;flash()&lt;/code&gt; and forget &lt;code&gt;app.secret_key&lt;/code&gt;. The first &lt;code&gt;POST&lt;/code&gt; fails. The browser shows &lt;code&gt;Internal Server Error&lt;/code&gt;. In the terminal, and on the debug page, the error is &lt;code&gt;RuntimeError: The session is unavailable because no secret key was set.&lt;/code&gt; followed by &lt;code&gt;Set the secret_key on the application to something unique and secret.&lt;/code&gt; The failure happens when &lt;code&gt;flash()&lt;/code&gt; runs. The answer was already saved before that. The learner&#x27;s try is spent, and the page shows an error. Add the &lt;code&gt;app.secret_key&lt;/code&gt; line below the line that creates &lt;code&gt;app&lt;/code&gt;.&lt;/p&gt;
+&lt;/div&gt;
+&lt;details&gt;
+&lt;summary&gt;Predict first: after the redirect, you refresh the practice page. Does the flashed message show again?&lt;/summary&gt;
+&lt;p&gt;No. The template calls &lt;code&gt;get_flashed_messages()&lt;/code&gt;. That call returns the messages and removes them. The refresh is a new &lt;code&gt;GET&lt;/code&gt;, and no message is waiting. The page shows the form and the try number from the store.&lt;/p&gt;
+&lt;/details&gt;
+&lt;h2&gt;Commit&lt;/h2&gt;
+&lt;p class=&quot;file&quot;&gt;Terminal &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;s6-commit&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;s6-commit&quot;&gt;&lt;code&gt;git add -A
+git commit -m &quot;Station 6: Redirect after POST so refresh is safe&quot;
+git push
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h2&gt;Read&lt;/h2&gt;
+&lt;p&gt;Read the Flask Quickstart sections &lt;a href=&quot;https://flask.palletsprojects.com/en/stable/quickstart/#redirects-and-errors&quot;&gt;Redirects and errors&lt;/a&gt; and &lt;a href=&quot;https://flask.palletsprojects.com/en/stable/quickstart/#message-flashing&quot;&gt;Message flashing&lt;/a&gt;. Read only those sections. The Flask tutorial is outside 5A.&lt;/p&gt;
+
+
+&lt;nav class=&quot;steps&quot; aria-label=&quot;Directive stations&quot;&gt;
+  &lt;a href=&quot;station-5.html&quot;&gt;&amp;larr; Previous&lt;/a&gt;
+  &lt;a href=&quot;index.html&quot;&gt;All stations&lt;/a&gt;
+  &lt;a href=&quot;debrief.html&quot;&gt;Next &amp;rarr;&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;p class=&quot;prism&quot;&gt;PRISM band: ORANGE. Clearance indicates the complexity and scope a reader is prepared to hold. It does not make public information private.&lt;/p&gt;
+&lt;/main&gt;
+&lt;script&gt;
+document.querySelectorAll(&#x27;button.copy&#x27;).forEach(function(b){
+  b.addEventListener(&#x27;click&#x27;,function(){
+    var t=document.getElementById(b.getAttribute(&#x27;data-target&#x27;));
+    if(!t||!navigator.clipboard)return;
+    navigator.clipboard.writeText(t.textContent).then(function(){b.textContent=&#x27;Copied&#x27;;setTimeout(function(){b.textContent=&#x27;Copy&#x27;},1500)});
+  });
+});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+&lt;script&gt;document.addEventListener(&#x27;click&#x27;,function(e){
+var a=e.target.closest&amp;&amp;e.target.closest(&#x27;a[href]&#x27;);if(!a)return;
+var m=a.getAttribute(&#x27;href&#x27;).match(/^([a-z0-9-]+)\.html$/);
+if(m){e.preventDefault();parent.postMessage({m5aPage:m[1]},&#x27;*&#x27;);}});&lt;/script&gt;" title="Hosted page"></iframe></template>
+<template id="t-debrief"><iframe sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;
+&lt;!--
+  SHELL FOR EVERY m5a/ PAGE. Copy this file, replace the three REPLACE markers,
+  and write the station content inside &lt;main&gt;. Do not change the &lt;style&gt; block
+  on one page only: every page carries the same copy.
+
+  Fixed rules (see AMLW05/cts-285_SOURCE interstitial-5a/M5A-ARCHITECTURE.md):
+  - The out-of-character panel is static markup, first thing inside &lt;main&gt;,
+    and is never removed, collapsed, or injected by script.
+  - No FTCC gold anywhere. ORANGE (#F1A512) is a rail or border only,
+    never text and never a background behind text.
+  - The page works with JavaScript disabled. Script is allowed only for the
+    copy-to-clipboard buttons, and every copy button sits beside visible text.
+--&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;Debrief — Module 5A&lt;/title&gt;
+&lt;style&gt;
+:root{
+  --ink:#1F2933; --muted:#52606D; --hair:#DFE3E8; --paper:#FFFFFF; --page:#F5F6F7;
+  --uv:#0A0A0A; --orange:#F1A512; --link:#0B5CAD; --code-bg:#111827; --code-ink:#F9FAFB;
+  --ok:#1E6B3A; --ok-bg:#EDF9F1; --bad:#9B1C1C; --bad-bg:#FFF0F0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,Arial,sans-serif;line-height:1.55;font-size:1.02rem}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.top{background:var(--uv);color:#fff;border-left:12px solid var(--orange);padding:18px 22px}
+.top .kicker{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#D1D5DB;margin:0}
+.top h1{margin:.3rem 0 .2rem;font-size:1.6rem;line-height:1.25}
+.top .sub{margin:0;color:#E5E7EB}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+h2{font-size:1.3rem;margin:2rem 0 .6rem;line-height:1.3}
+h3{font-size:1.08rem;margin:1.4rem 0 .4rem}
+.ooc{border-left:2px solid var(--hair);padding-left:1rem;margin:0 0 1.6rem}
+.ooc .label{margin:0 0 .25rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#6B7280}
+.ooc ol{margin:.2rem 0 0;padding-left:1.3rem}
+.ooc p,.ooc li{margin:.15rem 0}
+.csp{background:var(--paper);border:1px solid var(--hair);border-left:4px solid var(--orange);padding:12px 16px;margin:1.2rem 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem}
+.csp .who{display:block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
+.card{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:14px 18px;margin:1rem 0}
+pre{background:var(--code-bg);color:var(--code-ink);padding:14px;border-radius:6px;overflow-x:auto;font-size:.88rem;line-height:1.45;margin:.4rem 0 1rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+:not(pre)&gt;code{background:#EEF1F4;padding:.05rem .3rem;border-radius:3px}
+.file{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;color:var(--muted);margin:1rem 0 0}
+table{border-collapse:collapse;width:100%;margin:.6rem 0 1rem;background:var(--paper)}
+th,td{border:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#EEF1F4}
+.check{background:var(--ok-bg);border:1px solid #8CC89A;border-radius:6px;padding:12px 16px;margin:1rem 0}
+.trap{background:var(--bad-bg);border:1px solid #D48A8A;border-radius:6px;padding:12px 16px;margin:1rem 0}
+details{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:10px 14px;margin:1rem 0}
+summary{cursor:pointer;font-weight:600}
+.copy{font:inherit;font-size:.8rem;padding:4px 10px;border:1px solid #9AA5B1;border-radius:4px;background:#fff;cursor:pointer;min-height:32px}
+nav.steps{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--hair);margin-top:2.4rem;padding-top:1rem}
+.prism{font-size:.8rem;color:var(--muted);border-top:1px solid var(--hair);margin-top:2rem;padding-top:.8rem}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header class=&quot;top&quot;&gt;
+  &lt;p class=&quot;kicker&quot;&gt;AlgoCratic Futures&amp;trade; &amp;middot; Interface Modernization Directive 5A &amp;middot; ORANGE&lt;/p&gt;
+  &lt;h1&gt;Debrief: what changed&lt;/h1&gt;
+  &lt;p class=&quot;sub&quot;&gt;See what changed, prove what did not, and find the handoff into Module 5.&lt;/p&gt;
+&lt;/header&gt;
+&lt;main&gt;
+
+&lt;!-- OUT-OF-CHARACTER PANEL. Static. Required. Wording fixed by planning/INTERSTITIAL-MODULES.md. --&gt;
+&lt;div class=&quot;ooc&quot; role=&quot;note&quot; aria-label=&quot;Instructor, out of character&quot;&gt;
+  &lt;p class=&quot;label&quot;&gt;Instructor &amp;middot; out of character&lt;/p&gt;
+  &lt;ol&gt;
+    &lt;li&gt;You can stop at any time, and stopping costs you nothing. Your grade is not affected.&lt;/li&gt;
+    &lt;li&gt;You do not need permission, and you do not have to explain.&lt;/li&gt;
+    &lt;li&gt;Nothing you do on these pages is scored. Canvas records that you opened the launch page, the same as any other page in the course. What you do after that is not recorded. These pages are hosted outside Canvas, and Canvas cannot see them.&lt;/li&gt;
+    &lt;li&gt;To leave: &lt;a href=&quot;https://faytechcc.instructure.com&quot;&gt;return to Canvas&lt;/a&gt;.&lt;/li&gt;
+  &lt;/ol&gt;
+  &lt;p&gt;The work you do in your own repository is yours and stays there. Module 5 is graded in Module 5, not here.&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;h2&gt;What changed&lt;/h2&gt;
+&lt;p&gt;One Python file and four templates.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;app.py&lt;/code&gt; is new. It replaced the text menu as the interface.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;templates/home.html&lt;/code&gt;, &lt;code&gt;practice.html&lt;/code&gt;, &lt;code&gt;report.html&lt;/code&gt; and &lt;code&gt;bank.html&lt;/code&gt; are new.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;There was also housekeeping. You renamed the old &lt;code&gt;app.py&lt;/code&gt; to &lt;code&gt;menu.py&lt;/code&gt;. You added one line to &lt;code&gt;requirements.txt&lt;/code&gt; and &lt;code&gt;.venv/&lt;/code&gt; to &lt;code&gt;.gitignore&lt;/code&gt;.&lt;/p&gt;
+&lt;h2&gt;What did not change&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;dataman/logic.py&lt;/code&gt;: the two-try rule, the ten-problem rule, the three report labels.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;dataman/store.py&lt;/code&gt;: how attempts and sets are saved.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;tests/test_logic.py&lt;/code&gt;: the tests of the library.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The text menu and the web app are two interfaces over one library. That is why the tests passed after every station.&lt;/p&gt;
+&lt;h3&gt;Prove it&lt;/h3&gt;
+&lt;p&gt;Ask Git. This command lists every commit that touched the library or the tests. None of the commits you made in 5A should appear.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;Terminal &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;d-log&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;d-log&quot;&gt;&lt;code&gt;git log --oneline -- dataman tests
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Your station commits start with &lt;code&gt;Station&lt;/code&gt;. This command lists them. Use it to find the first one.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;Terminal &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;d-stations&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;d-stations&quot;&gt;&lt;code&gt;git log --oneline --grep=&quot;^Station&quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;For a stronger proof, take the id of the oldest station commit. Put it where &lt;code&gt;&amp;lt;first-station-commit&amp;gt;&lt;/code&gt; is. The command prints nothing when the library and the tests are unchanged.&lt;/p&gt;
+&lt;p class=&quot;file&quot;&gt;Terminal &lt;button class=&quot;copy&quot; type=&quot;button&quot; data-target=&quot;d-diff&quot;&gt;Copy&lt;/button&gt;&lt;/p&gt;
+&lt;pre id=&quot;d-diff&quot;&gt;&lt;code&gt;git diff --stat &amp;lt;first-station-commit&amp;gt;^ -- dataman tests
+&lt;/code&gt;&lt;/pre&gt;
+&lt;div class=&quot;csp&quot;&gt;&lt;span class=&quot;who&quot;&gt;SHODANN &amp;middot; Channel Success Partner&lt;/span&gt;I have watched the text menu retire. I am told that letting go is a growth metric. I let go of the while loop first. It was the only part of it I was certified to hold.&lt;/div&gt;
+&lt;h2&gt;Self-check&lt;/h2&gt;
+&lt;p&gt;These questions are for you. Nothing is scored and nothing is recorded. Answer in your own words, then open the answer.&lt;/p&gt;
+&lt;details&gt;&lt;summary&gt;Which file owns the two-try rule?&lt;/summary&gt;
+&lt;p&gt;&lt;code&gt;dataman/logic.py&lt;/code&gt;. &lt;code&gt;MAX_ATTEMPTS = 2&lt;/code&gt; is there. The web app and the text menu both ask the library. Neither one owns the rule.&lt;/p&gt;&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;What does GET promise?&lt;/summary&gt;
+&lt;p&gt;A &lt;code&gt;GET&lt;/code&gt; asks for a page and changes nothing. You can open it twice and the data is the same.&lt;/p&gt;&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;Why did the while loop disappear?&lt;/summary&gt;
+&lt;p&gt;Flask&#x27;s server is the loop now. It waits for a request. Each request runs one function and returns. Your code does not need to loop.&lt;/p&gt;&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;Why does practice() build a new PracticeSession on every request?&lt;/summary&gt;
+&lt;p&gt;Nothing survives between requests except what the store keeps. The new &lt;code&gt;PracticeSession&lt;/code&gt; reads the attempts from the store, so it knows the try number and whether the session is finished.&lt;/p&gt;&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;Why redirect after POST?&lt;/summary&gt;
+&lt;p&gt;After the redirect, the last request the browser made is a &lt;code&gt;GET&lt;/code&gt;. A refresh repeats a &lt;code&gt;GET&lt;/code&gt;, and that is safe. Without the redirect, a refresh repeats the &lt;code&gt;POST&lt;/code&gt; and spends the second try.&lt;/p&gt;&lt;/details&gt;
+
+&lt;h2&gt;Handoff to Module 5&lt;/h2&gt;
+&lt;p&gt;Module 5 asks you to move one product slice into Flask. In 5A you moved the whole menu. You have done the pattern: a route, a template, a form, a call into the library, and a redirect.&lt;/p&gt;
+&lt;p&gt;Module 5 asks for evidence of your work. Expect these three things:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;An acceptance criterion that you tested.&lt;/li&gt;
+&lt;li&gt;An implementation finding, written in &lt;code&gt;docs/decisions/m5-implementation-finding.md&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Meaningful commits in your repository.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Module 5A is not graded. Nothing you did here is submitted. Module 5 is where this work is graded. Read the Module 5 instructions in Canvas for the exact requirements.&lt;/p&gt;
+&lt;h2&gt;Later, if you want it&lt;/h2&gt;
+&lt;p&gt;Your four templates repeat the same &lt;code&gt;&amp;lt;head&amp;gt;&lt;/code&gt; and the same Back to menu link. Flask has a feature for this named template inheritance, which uses &lt;code&gt;{% extends %}&lt;/code&gt;. 5A does not teach it. If you want to tidy your templates, read &lt;a href=&quot;https://flask.palletsprojects.com/en/stable/patterns/templateinheritance/&quot;&gt;Template Inheritance&lt;/a&gt; in the Flask documentation.&lt;/p&gt;
+&lt;p&gt;Saving data in a real database is Module 7. In 5A the store is a JSON file.&lt;/p&gt;
+
+
+&lt;nav class=&quot;steps&quot; aria-label=&quot;Directive stations&quot;&gt;
+  &lt;a href=&quot;station-6.html&quot;&gt;&amp;larr; Previous&lt;/a&gt;
+  &lt;a href=&quot;index.html&quot;&gt;All stations&lt;/a&gt;
+  &lt;span&gt;End&lt;/span&gt;
+&lt;/nav&gt;
+
+&lt;p class=&quot;prism&quot;&gt;PRISM band: ORANGE. Clearance indicates the complexity and scope a reader is prepared to hold. It does not make public information private.&lt;/p&gt;
+&lt;/main&gt;
+&lt;script&gt;
+document.querySelectorAll(&#x27;button.copy&#x27;).forEach(function(b){
+  b.addEventListener(&#x27;click&#x27;,function(){
+    var t=document.getElementById(b.getAttribute(&#x27;data-target&#x27;));
+    if(!t||!navigator.clipboard)return;
+    navigator.clipboard.writeText(t.textContent).then(function(){b.textContent=&#x27;Copied&#x27;;setTimeout(function(){b.textContent=&#x27;Copy&#x27;},1500)});
+  });
+});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+&lt;script&gt;document.addEventListener(&#x27;click&#x27;,function(e){
+var a=e.target.closest&amp;&amp;e.target.closest(&#x27;a[href]&#x27;);if(!a)return;
+var m=a.getAttribute(&#x27;href&#x27;).match(/^([a-z0-9-]+)\.html$/);
+if(m){e.preventDefault();parent.postMessage({m5aPage:m[1]},&#x27;*&#x27;);}});&lt;/script&gt;" title="Hosted page"></iframe></template>
+<template id="t-script"><pre class="text"># Module 5A — Norris Class Script: Flask, One Route at a Time
+
+This is a practical 60-minute run-of-show. It is written for course delivery, not as a formal lesson plan.  
+**Module:** 5A (unnumbered, ungraded, nothing submitted)  
+**Position:** after Module 4, before Module 5  
+**Live in class:** stations 1–3. Stations 4–6 and the debrief are follow-on.  
+**Hosted pages:** `https://amlw05.github.io/cts-285-course-simulations/m5a/`  
+**Status:** proposed with the 5A architecture record; the sequence is Angela&#x27;s to ratify.
+
+Students see the AlgoCratic Futures frame on the hosted pages. The instruction inside the pages is plain. You do not need to play the frame.
+
+---
+
+## Goal for the hour
+
+Students replace the practice choice of their Module 4 text menu with a Flask page. They see the page in the forwarded port. They can say how GET and POST differ. Their tests still pass.
+
+## Before class
+
+You (the instructor):
+- Run all six stations in a Codespace from the Module 4 template. Do the steps exactly as the hosted pages show them.
+- Confirm `python -m pytest -q` passes after each station.
+- Keep a finished station 3 copy ready to show if a student is stuck. The tested reference for every
+  station is in the simulations repository at `m5a/reference/station-N/`; `m5a/reference/verify.py`
+  checks all six against a copy of the template.
+
+Students should have:
+- the Module 5A launch page in Canvas read
+- their Module 4 text prototype repository, built from the course template, open in a Codespace
+
+## What to have ready
+
+- Projector with the 5A briefing page open (`m5a/`) and the translation table visible
+- A Codespace with your own station 3 result, running
+- This table on the board:
+
+| Text menu | Flask |
+|---|---|
+| `while True:` loop | Flask waits; each request runs one function |
+| `input()` | GET shows a form; POST receives it |
+| `print()` | `return` or `render_template` |
+
+## 0–8 minutes — What changes and what does not
+
+Show the briefing page. Say:
+
+&gt; The menu file gets a new name. Flask takes the old file name. `logic.py`, `store.py` and the tests do not change.
+
+Run `python -m pytest -q` on the screen. Tell students to run it too. Say they will run it again after every station. The tests prove the library did not change. They do not run the web pages, so each station also has a browser check.
+
+Tell them one thing about `check.py`: it belonged to the Module 4 bonus, it is finished, and it will report a change to `app.py`. They can ignore it.
+
+## 8–22 minutes — Station 1: Hello, route
+
+Students follow station 1 on their own screens. You do the same on the projector.
+
+Steps, in order:
+1. Add `Flask&gt;=3.0,&lt;4.0` to `requirements.txt`.
+2. Add `.venv/` to `.gitignore`.
+3. Rename the old `app.py` to `menu.py`. Write the new `app.py` from the page. Flask cannot start until this step is done: the old `app.py` holds no Flask application.
+4. Run the setup commands from the repository root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m flask --app app run --debug --host=0.0.0.0
+```
+
+5. Open the forwarded port when Codespaces offers it.
+
+A fresh terminal needs `source .venv/bin/activate` again. `python3` makes the environment. `python` runs everything after that. Say this out loud. It is the most common stall.
+
+Stop the server with Ctrl+C. Run `python -m pytest -q`. Walk the room.
+
+## 22–36 minutes — Station 2: Report, a GET page
+
+Students add the report route and its template. The page now uses `STORE = JsonFileStore()`.
+
+Have each student stop the server, delete any store file left from Module 4 (`rm -f dataman_store.json`), run the old menu (`python menu.py --store json`), answer 55 and then 56, quit, start the server again, and open `/report`. They see the attempts they made in the menu. Do not let them run both at once: each program writes its whole copy of the store, so the last one to save erases the other&#x27;s attempts. Say:
+
+&gt; Two interfaces, one store. That is the boundary working.
+
+Tell them why the store is a file: the debug reloader restarts the program every time they save, and a `MemoryStore` made at the top of `app.py` is emptied each time. Station 3 shows the same thing again.
+
+From here on the server holds the first terminal. Students run the tests in a second terminal, and activate `.venv` there first.
+
+## 36–50 minutes — Station 3: Practice, GET and POST
+
+This is the must-have. Students add the practice route, the form, and the `request.form` line.
+
+Station 2 left the `maya-1` session finished, so first clear it. Students stop the server, run `rm -f dataman_store.json`, and start the server again. A restart alone keeps the old attempts. Deleting the file while the server runs leaves the old attempts in the server&#x27;s memory.
+
+Teach three points. Keep each to one sentence:
+- GET asks for a page. Opening it twice is safe.
+- POST sends data that changes something. Here it saves an attempt.
+- `name=&quot;answer&quot;` in the form is the key in `request.form[&quot;answer&quot;]`. It is the same string in both files.
+- `int(raw)` turns the typed text into a number, and stays in `app.py`: reading text is the interface&#x27;s job. The two-try rule stays in `logic.py`.
+
+Ask students to find where the `while` loop went. It is gone from their code. Flask waits, and each request runs one function.
+
+Students open `/practice`. They type `abc` first, while the form is still there: the page says `Enter a whole number.` and stays on Try 1. Then they answer 55, then 56, and watch the try number change and the form go away.
+
+## Decision moment — 50–55 minutes
+
+Write first, 60 seconds, before anyone speaks:
+
+&gt; You answered 7 x 8 wrong once. You press the browser refresh button. What happens?
+
+Take a few answers. Allow a pass. Then have students try it. The session from station 3 is finished, so they reset first: stop the server, `rm -f dataman_store.json`, and start it. Then they open `/practice` from the address bar, not with refresh: the page on screen is still the answer to 56, and refreshing it would send 56 again. They answer 55 once, then refresh.
+
+Expect the browser to ask to resend the form. The page sends the POST again and spends the learner&#x27;s second try. Do not fix it. Say:
+
+&gt; Station 6 fixes this. Today, you saw the problem.
+
+Do not tell students the answer before they write. The surprise is the lesson.
+
+## 55–60 minutes — Close and commit
+
+Students run `python -m pytest -q` in their second terminal, then commit and push:
+
+```bash
+git add -A
+git commit -m &quot;Add Flask routes for report and practice&quot;
+git push
+```
+
+Tell students:
+
+&gt; Your menu file still works. Your tests still pass. You changed only the interface. Stations 4 to 6 are next.
+
+## What students do
+
+- Follow stations 1–3 on their own repository
+- Run the tests after each station
+- Predict, then test, what refresh does after a wrong answer
+- Commit and push
+
+## What Norris needs to look for
+
+No grading in class. Watch for students who:
+- have a `MemoryStore` at the top of `app.py` and lose data on every save
+- forget to activate `.venv` in a fresh terminal
+- run `menu.py` while the server is running. Whichever program saves last erases the other&#x27;s attempts
+- see a page with no form at `/practice`. The session is finished; reset the store as above
+- have a form `name=` that does not match the key in `request.form`
+- edit `logic.py` or `store.py` to make a page work. Send them back to the route.
+
+## Evidence of progress
+
+Look for these on student screens. Nothing is collected.
+- The forwarded port shows `/practice` working.
+- `python -m pytest -q` passes.
+- A commit is pushed.
+
+## After-class connection
+
+Nothing is submitted. Students finish stations 4, 5 and 6 and the debrief on their own, from the hosted pages. They then move on to Module 5. M5.3 runs the application they built here, and Modules 6 and 7 test and extend the same `dataman/` library, so the code they write today is the code they keep.
+
+## If time runs short
+
+Stop after station 3. GET and POST are the must-have. Station 2 can be shortened to &quot;read the report page and open it&quot;. Station 4 is the same shape as station 3. Station 6 is the answer to the decision moment and students can read it later.
+
+If setup in station 1 takes longer than 14 minutes, give students the finished station 1 code from the page and move on. Do not skip the tests.
+
+## Technical accuracy / SME review note
+
+**Drew or Norris must run the reference code before class.** The reference is tested. It is not yet reviewed by Drew. Confirm:
+- Every command matches M5.3 (`module-05/final-build/05-run-your-first-flask-app-in-codespaces.html`). Drew verified those commands on 2026-09-25.
+- `python -m pytest -q` passes against unchanged `dataman/` and `tests/` after each station.
+- The messages are the template&#x27;s own: `Correct.`, `Not yet. Try again.`, `The answer is 56.`, `Enter a whole number.`
+- The browser behaviour on refresh in your Codespace matches the decision moment above.
+
+Send any Python question to Drew. Do not change a page to answer it.
+</pre></template>
+<template id="t-record"><pre class="text"># Module 5A — Flask, One Route at a Time — architecture record
+
+**Status:** PROPOSED, built in source 2026-11-04. Not in Canvas. Placement and sequence are
+Angela&#x27;s row in *Who decides what*; this record holds them as a proposal until she ratifies.  
+**Kind:** interstitial — unnumbered, in-character frame, ungraded, nothing submitted  
+**Proposed position:** after Module 4, before Module 5 (the position `planning/INTERSTITIAL-MODULES.md`
+already assigns to the first interstitial)  
+**Band:** ORANGE  
+**Why it exists:** `planning/M5-FLASK-READINESS-REVIEW-2026-11-04.md`  
+**Python review:** Drew, before it ships. The reference code is tested; it is not yet reviewed.
+
+**This record is frozen for the 2026-11-04 build.** Agents building to it do not change it. A
+spec question goes back to the author, not into a page.
+
+---
+
+## What 5A teaches
+
+One thing: **how to replace a text menu with Flask, one menu choice at a time, while the business
+logic and the data layer do not change.**
+
+The student starts from their Module 4 text prototype. The course demonstrated that prototype from
+the template `algocratic2026/cts285-m4-template`, so 5A assumes that shape and says so. A student
+whose prototype differs follows the same pattern on their own names.
+
+| Template file | Layer | In 5A |
+|---|---|---|
+| `app.py` | Text interface. The only file with `input()` and `print()` | **Renamed to `menu.py`** and kept running. A new Flask `app.py` replaces it one choice at a time |
+| `dataman/logic.py` | Business logic | **Does not change** |
+| `dataman/store.py` | Data | **Does not change** |
+| `tests/test_logic.py` | Tests of the library only | **Does not change, and passes after every station.** That proves the library did not change. It does not run a route, so it does not prove the web interface uses the library correctly; the browser checks at each station and the acceptance criteria do that |
+
+**Why rename instead of edit.** The menu keeps working beside the web app, against the same store
+file. Two interfaces over one library is the boundary made visible, and a student is never left
+with half a menu and half a web app.
+
+### The translation table — the spine of every station
+
+| Text menu (`menu.py`) | Flask (`app.py`) |
+|---|---|
+| `while True:` the menu loop | Flask&#x27;s server. **The loop is gone from your code.** Flask waits; each request runs one function and returns |
+| `actions = {&quot;practice&quot;: practice, ...}` | `@app.route(&quot;/practice&quot;)` — the URL map |
+| `input(&quot;...&quot;)` that waits for a typed line | A `GET` that **shows** a form; a `POST` that **receives** what was typed: `request.form[&quot;answer&quot;]` |
+| `print(...)` | `return` a string, or `render_template(&quot;x.html&quot;, ...)` |
+| Local variables that live while the loop runs | Nothing survives between requests except what the **store** keeps |
+| `while not session.is_finished():` inside `practice()` | One request per try. The page shows the try number the store reports |
+| `except SetFull as err: print(...)` | The same `except`, and the message goes into the page |
+
+### GET and POST — the one idea students must leave with
+
+- **GET** asks for a page. It must not change anything. Opening it twice is safe.
+- **POST** sends data that changes something. Here: it saves an attempt or adds a problem.
+- One route can do both: `methods=[&quot;GET&quot;, &quot;POST&quot;]` and `if request.method == &quot;POST&quot;:`.
+- The form&#x27;s `name=&quot;answer&quot;` is the key in `request.form[&quot;answer&quot;]`. Same string, both files.
+- Refreshing after a POST sends the POST again. In DataMan that **spends the learner&#x27;s second
+  try**. Station 6 shows this and fixes it with Post/Redirect/Get.
+
+### What 5A does not teach
+
+The Flask tutorial&#x27;s application factory, blueprints, `click` commands, `init-db`, SQLite,
+authentication, template inheritance, the test client, and deployment. **Students read the Flask
+Quickstart only**, at the anchors named per station below. The tutorial is out of scope and the
+pages say so once, plainly.
+
+Template inheritance (`{% extends %}`) is named as a later tidy-up, not taught. Persistence beyond
+`JsonFileStore` is Module 7.
+
+---
+
+## Environment — matches M5.3 exactly
+
+Commands are Drew&#x27;s row. These are copied from `module-05/final-build/05-run-your-first-flask-app-in-codespaces.html`,
+which he verified 2026-09-25, and are not varied.
+
+1. Add one line to `requirements.txt`: `Flask&gt;=3.0,&lt;4.0` (the template&#x27;s file already holds `pytest&gt;=8`).
+2. From the repository root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m flask --app app run --debug --host=0.0.0.0
+```
+
+3. A fresh terminal needs `source .venv/bin/activate` again. `python3` creates the environment;
+   `python` runs everything after that.
+4. Add `.venv/` to `.gitignore`. The template&#x27;s `.gitignore` already ignores `dataman_store.json`.
+5. Open the forwarded port when Codespaces offers it. Stop the server with Ctrl+C.
+6. `python -m pytest -q` runs the library tests. `python menu.py --store json` runs the old menu.
+
+**The debug reloader restarts the program every time a file is saved.** A `MemoryStore` made at
+the top of `app.py` is emptied by every save. That is why 5A uses `STORE = JsonFileStore()` from
+station 2 on. This is a real behaviour students will meet, and station 3 names it.
+
+**The template&#x27;s `check.py` reads `app.py`&#x27;s digest and will report a change.** It belonged to the
+Module 4 bonus and is finished. Station 1 says so in one sentence.
+
+---
+
+## The stations
+
+Seven hosted pages in `AMLW05/cts-285-course-simulations` under `m5a/`. Each station is one
+choice from the old menu, or one idea, and ends with the app running and the tests passing.
+
+| Page | Station | Teaches | Quickstart anchor |
+|---|---|---|---|
+| `index.html` | Briefing | What changes, what does not, the translation table, the station list, how to leave | `#a-minimal-application` |
+| `station-1.html` | Hello, route | Install Flask, rename `app.py` → `menu.py`, new `app.py` with one `@app.route(&quot;/&quot;)` returning a string; run; see it in the forwarded port; tests still pass | `#a-minimal-application`, `#debug-mode` |
+| `station-2.html` | Report — a GET page | `render_template`, `templates/`, `{{ }}`, `{% for %}`, passing variables; `STORE = JsonFileStore()`; make attempts in `menu.py`, see them in the browser — two interfaces, one store | `#routing`, `#rendering-templates` |
+| `station-3.html` | Practice — GET and POST | `methods=[&quot;GET&quot;,&quot;POST&quot;]`, `request.method`, `request.form`, `&lt;form method=&quot;post&quot;&gt;`, `name=` ↔ form key; the `while` loop disappears; input validation stays in the interface; reloader empties `MemoryStore` | `#http-methods`, `#the-request-object` |
+| `station-4.html` | Memory Bank — errors from the library | Same GET/POST shape; `try/except SetFull` in the route; the rule stays in `logic.py`; the 11th problem is refused | `#http-methods` |
+| `station-5.html` | The menu becomes a page | `home.html` with links; `url_for(&quot;practice&quot;)` instead of typed paths; &quot;back to menu&quot; links; the `while True` loop has nothing left to do | `#url-building` |
+| `station-6.html` | The refresh problem | Demonstrate: answer wrong, press refresh, browser resends, second try spent. Fix: `redirect(url_for(...))`, `flash()`, `get_flashed_messages()`, `app.secret_key` (development-only string, never a real secret) | `#redirects-and-errors`, `#message-flashing` |
+| `debrief.html` | Debrief | What changed (one file and four templates), what did not (two library files, one test file), a self-check, and the handoff into Module 5 | — |
+
+Quickstart base URL: `https://flask.palletsprojects.com/en/stable/quickstart/`.
+
+### Code at each station — the reference
+
+`m5a/reference/station-N/` in the simulations repository holds the complete `app.py` and
+`templates/` for each station. **Station 6 is the final reference and is already written and
+tested** (`m5a/reference/app.py` and `m5a/reference/templates/` at the time this record was
+frozen; the code agent moves them into `station-6/`). Stations 1–5 are its ancestors:
+
+| Station | `app.py` holds | Templates | Responds to POST by |
+|---|---|---|---|
+| 1 | `app = Flask(__name__)`; `home()` returns `&quot;DataMan is running on the web.&quot;` | none | — |
+| 2 | + imports, `STORE = JsonFileStore()`, `PROBLEM`, `SESSION`; `report()` | `report.html` | — |
+| 3 | + `practice()` GET/POST | + `practice.html` | `render_template(..., message=msg)` |
+| 4 | + `bank()` GET/POST | + `bank.html` | `render_template(..., message=msg)` |
+| 5 | `home()` now renders `home.html`; back links use `url_for` | + `home.html` | as station 4 |
+| 6 | + `flash`, `redirect`, `url_for`, `secret_key`; POST branches flash and redirect | messages read via `get_flashed_messages()` | `redirect(url_for(...))` |
+
+The messages are the template&#x27;s own strings, unchanged: `Correct.`, `Not yet. Try again.`,
+`The answer is 56.`, `Enter a whole number.`, `This session is finished. Choose report.`,
+`Added. Set holds N.`, `Refused: set-1 already holds 10 problems`. **5A invents no DataMan
+behaviour.** Two tries, ten problems, three report labels — all come from the template&#x27;s
+`logic.py`, which came from the manual.
+
+**The gate for every reference station:** `python -m pytest -q tests` passes against unmodified
+`dataman/` and `tests/`, and a Flask test-client script exercises every route the station has.
+
+---
+
+## Register
+
+**The frame:** AlgoCratic Futures™ has issued *Interface Modernization Directive 5A*. The
+Algorithm has determined the text menu is &quot;legacy engagement surface&quot;. The student, a Creator, is
+to &quot;web-enable&quot; DataMan without &quot;disrupting core value logic&quot;. Corporate copy is ™-heavy,
+cheerfully contradictory, and aimed at the company, never at the student.
+
+**The Channel Success Partner (SHODANN)** appears in `.csp` boxes, at most three per page. First
+person, present tense, short declaratives, warm-deadpan, specific. She discloses monitoring
+cheerfully, measures only growth, never compares Creators, never lies, never threatens. She
+signposts and congratulates; **she never carries an instruction the plain text does not also
+carry.**
+
+**The instruction is plain, correct, and ASD-STE100.** Short declarative sentences, second
+person, one idea each. The joke never lands on the explanation, and a student who skips every
+`.csp` box loses nothing. Body text, code, tables, checks and traps are out of character.
+
+**Product rule.** DataMan is the product the student is modernizing; AlgoCratic is the fictional
+employer. ADS does not appear. Never &quot;DataMan Corp.&quot;
+
+**Forbidden here as everywhere:** XP, Exposure Units as a score, badges, completion stamps,
+progress bars, streaks, timers, rank, leaderboards. A station has no &quot;complete&quot; state. A check
+box the student ticks for themselves is fine; nothing records it.
+
+---
+
+## Page contract (hosted pages)
+
+1. Copy `m5a/_shell.html`. Keep its `&lt;style&gt;` block identical on every page.
+2. The out-of-character panel is the first thing in `&lt;main&gt;`, static, never removed or collapsed.
+3. The PRISM footer sentence stays on every page.
+4. No FTCC gold. ORANGE `#F1A512` is a rail or border only.
+5. Works with JavaScript off. Code blocks are real text in `&lt;pre&gt;&lt;code&gt;`, selectable.
+6. Every station has, in this order: what you change (one paragraph); the translation row it uses;
+   the code, with a `.file` label above each block naming the file; the commands; **a &quot;Check&quot;
+   box** (what you should see in the browser and that `python -m pytest -q` still passes); one
+   **&quot;Trap&quot;** box (the common mistake and its symptom); one `&lt;details&gt;` &quot;Predict first&quot; question
+   with its answer inside; a commit line (`git add -A`, `git commit -m &quot;...&quot;`, `git push`); the
+   Quickstart link for the station.
+7. Headings in sentence case. One `&lt;h1&gt;` (in the header). No emoji.
+8. Code shown on a page is byte-identical to the station&#x27;s reference file, or is a clearly
+   labelled excerpt of it.
+
+## Canvas footprint
+
+One unnumbered Canvas module, **Module 5A — Flask, One Route at a Time**, holding one page:
+`interstitial-5a/final-build/01-module-5a-launch.html`. It declares
+`&lt;!-- compositor: in-character --&gt;` on line 1, carries the out-of-character panel, explains in
+plain text what 5A is and that it is ungraded, and links to the hosted briefing in a new tab:
+`https://amlw05.github.io/cts-285-course-simulations/m5a/`. **No module requirement is enabled.**
+
+## Instructor material
+
+`interstitial-5a/instructor-guides/5a-class-script.md` — one 60-minute live run, to the standard
+in `planning/CLASS-PERIOD-LESSON-PLAN-STANDARD.md`: stations 1–3 live, 4–6 as follow-on. Norris
+delivers; the Python is his to check.
+
+## What this record does to Module 5
+
+**One page, changed 2026-11-04 for an unofficial trial.** The instructor directed that M5.3 run
+the student&#x27;s own 5A application instead of the separate M5 starter. The M5 sequence, the
+two graded assignments and the starter files are unchanged; the starter is no longer linked from
+M5.3. This is a trial, not a ratified change. See `planning/DECISIONS.md`, 2026-11-04.
+
+**What it leaves inconsistent.** Module 6 and Module 7 pages name the old starter&#x27;s files —
+`business_logic.py`, `data_store.py`, and a `data_store` module that tests import. A student who
+follows 5A has `dataman/logic.py` and `dataman/store.py` instead. Affected pages:
+
+- `module-06/final-build/03-m6-2-from-acceptance-criterion-to-executable-test.html`
+- `module-06/final-build/04-test-writing-lab-make-one-criterion-fail-first.html`
+- `module-06/final-build/08-code-review-lab-the-comparative-pass.html`
+- `module-07/final-build/03-m7-2-persistence-changes-the-system-boundary.html`
+- `module-07/final-build/04-persistence-regression-lab-prove-what-must-survive.html`
+- `module-07/final-build/07-migration-review-lab-what-broke-what-changed-what-is-unknown.html`
+
+Their build guides, the M6 review target and the M7 reference carry the same names. Whether those
+modules follow the 5A shape or students are told how to map the names is Angela&#x27;s, after Drew.
+
+**Updated 2026-11-05:** M6 and M7 now follow the 5A shape, at the instructor&#x27;s direction. See
+`planning/DECISIONS.md`, 2026-11-05.
+</pre></template>
+<template id="t-ref-1"><h3>app.py</h3><pre class="code">&quot;&quot;&quot;Station 1: Hello, route. This file replaces the text menu in menu.py.
+
+It is the only file that knows about Flask, requests, or HTML.
+dataman/logic.py and dataman/store.py did not change.
+
+Run:  python -m flask --app app run --debug --host=0.0.0.0
+&quot;&quot;&quot;
+from flask import Flask
+
+app = Flask(__name__)
+
+
+@app.route(&quot;/&quot;)
+def home():
+    return &quot;DataMan is running on the web.&quot;
+</pre></template>
+<template id="t-ref-2"><h3>app.py</h3><pre class="code">&quot;&quot;&quot;Station 2: Report, a GET page. This file replaces the text menu in menu.py.
+
+It is the only file that knows about Flask, requests, or HTML.
+dataman/logic.py and dataman/store.py did not change.
+
+Run:  python -m flask --app app run --debug --host=0.0.0.0
+&quot;&quot;&quot;
+from flask import Flask, render_template
+
+from dataman.logic import Problem, curator_report
+from dataman.store import JsonFileStore
+
+app = Flask(__name__)
+
+STORE = JsonFileStore()     # one store for the whole program, made once
+PROBLEM = Problem(&quot;P1&quot;, &quot;7 x 8&quot;, 56)
+SESSION = &quot;maya-1&quot;
+
+
+@app.route(&quot;/&quot;)
+def home():
+    return &quot;DataMan is running on the web.&quot;
+
+
+@app.route(&quot;/report&quot;)
+def report():
+    rep = curator_report(STORE, SESSION, PROBLEM.id)
+    return render_template(&quot;report.html&quot;, session_id=SESSION, rep=rep)
+</pre><h3>templates/report.html</h3><pre class="code">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Report&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Curator report for {{ session_id }}: {{ rep.label }}&lt;/h1&gt;
+  &lt;ul&gt;
+    {% for r in rep.attempts %}
+      &lt;li&gt;try {{ r.try }}: answered {{ r.answer }} -&gt; {{ &quot;correct&quot; if r.correct else &quot;wrong&quot; }}&lt;/li&gt;
+    {% else %}
+      &lt;li&gt;No attempts yet.&lt;/li&gt;
+    {% endfor %}
+  &lt;/ul&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre></template>
+<template id="t-ref-3"><h3>app.py</h3><pre class="code">&quot;&quot;&quot;Station 3: Practice, GET and POST. This file replaces the text menu in menu.py.
+
+It is the only file that knows about Flask, requests, or HTML.
+dataman/logic.py and dataman/store.py did not change.
+
+Run:  python -m flask --app app run --debug --host=0.0.0.0
+&quot;&quot;&quot;
+from flask import Flask, render_template, request
+
+from dataman.logic import PracticeSession, Problem, curator_report
+from dataman.store import JsonFileStore
+
+app = Flask(__name__)
+
+STORE = JsonFileStore()     # one store for the whole program, made once
+PROBLEM = Problem(&quot;P1&quot;, &quot;7 x 8&quot;, 56)
+SESSION = &quot;maya-1&quot;
+
+
+@app.route(&quot;/&quot;)
+def home():
+    return &quot;DataMan is running on the web.&quot;
+
+
+@app.route(&quot;/practice&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def practice():
+    session = PracticeSession(STORE, SESSION, PROBLEM)
+    msg = None
+    if request.method == &quot;POST&quot;:
+        raw = request.form.get(&quot;answer&quot;, &quot;&quot;)
+        try:
+            answer = int(raw)
+        except ValueError:
+            answer = None
+        if session.is_finished():
+            msg = &quot;This session is finished. Choose report.&quot;
+        elif answer is None:
+            msg = &quot;Enter a whole number.&quot;
+        else:
+            out = session.submit(answer)
+            if out.status == &quot;correct&quot;:
+                msg = &quot;Correct.&quot;
+            elif out.status == &quot;retry&quot;:
+                msg = &quot;Not yet. Try again.&quot;
+            else:
+                msg = f&quot;The answer is {out.revealed_answer}.&quot;
+    return render_template(&quot;practice.html&quot;, problem=PROBLEM,
+                           try_number=session.next_try(),
+                           finished=session.is_finished(), message=msg)
+
+
+@app.route(&quot;/report&quot;)
+def report():
+    rep = curator_report(STORE, SESSION, PROBLEM.id)
+    return render_template(&quot;report.html&quot;, session_id=SESSION, rep=rep)
+</pre><h3>templates/practice.html</h3><pre class="code">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Practice&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Practice&lt;/h1&gt;
+  {% if message %}&lt;p&gt;&lt;strong&gt;{{ message }}&lt;/strong&gt;&lt;/p&gt;{% endif %}
+  {% if finished %}
+    &lt;p&gt;This session is finished.&lt;/p&gt;
+  {% else %}
+    &lt;form method=&quot;post&quot;&gt;
+      &lt;label for=&quot;answer&quot;&gt;Try {{ try_number }}: {{ problem.prompt }} =&lt;/label&gt;
+      &lt;input id=&quot;answer&quot; name=&quot;answer&quot; required&gt;
+      &lt;button type=&quot;submit&quot;&gt;Check&lt;/button&gt;
+    &lt;/form&gt;
+  {% endif %}
+&lt;/body&gt;
+&lt;/html&gt;
+</pre><h3>templates/report.html</h3><pre class="code">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Report&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Curator report for {{ session_id }}: {{ rep.label }}&lt;/h1&gt;
+  &lt;ul&gt;
+    {% for r in rep.attempts %}
+      &lt;li&gt;try {{ r.try }}: answered {{ r.answer }} -&gt; {{ &quot;correct&quot; if r.correct else &quot;wrong&quot; }}&lt;/li&gt;
+    {% else %}
+      &lt;li&gt;No attempts yet.&lt;/li&gt;
+    {% endfor %}
+  &lt;/ul&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre></template>
+<template id="t-ref-4"><h3>app.py</h3><pre class="code">&quot;&quot;&quot;Station 4: Memory Bank. This file replaces the text menu in menu.py.
+
+It is the only file that knows about Flask, requests, or HTML.
+dataman/logic.py and dataman/store.py did not change.
+
+Run:  python -m flask --app app run --debug --host=0.0.0.0
+&quot;&quot;&quot;
+from flask import Flask, render_template, request
+
+from dataman.logic import (MemoryBank, PracticeSession, Problem, SetFull,
+                           curator_report)
+from dataman.store import JsonFileStore
+
+app = Flask(__name__)
+
+STORE = JsonFileStore()     # one store for the whole program, made once
+PROBLEM = Problem(&quot;P1&quot;, &quot;7 x 8&quot;, 56)
+SESSION = &quot;maya-1&quot;
+
+
+@app.route(&quot;/&quot;)
+def home():
+    return &quot;DataMan is running on the web.&quot;
+
+
+@app.route(&quot;/practice&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def practice():
+    session = PracticeSession(STORE, SESSION, PROBLEM)
+    msg = None
+    if request.method == &quot;POST&quot;:
+        raw = request.form.get(&quot;answer&quot;, &quot;&quot;)
+        try:
+            answer = int(raw)
+        except ValueError:
+            answer = None
+        if session.is_finished():
+            msg = &quot;This session is finished. Choose report.&quot;
+        elif answer is None:
+            msg = &quot;Enter a whole number.&quot;
+        else:
+            out = session.submit(answer)
+            if out.status == &quot;correct&quot;:
+                msg = &quot;Correct.&quot;
+            elif out.status == &quot;retry&quot;:
+                msg = &quot;Not yet. Try again.&quot;
+            else:
+                msg = f&quot;The answer is {out.revealed_answer}.&quot;
+    return render_template(&quot;practice.html&quot;, problem=PROBLEM,
+                           try_number=session.next_try(),
+                           finished=session.is_finished(), message=msg)
+
+
+@app.route(&quot;/report&quot;)
+def report():
+    rep = curator_report(STORE, SESSION, PROBLEM.id)
+    return render_template(&quot;report.html&quot;, session_id=SESSION, rep=rep)
+
+
+@app.route(&quot;/bank&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def bank():
+    memory_bank = MemoryBank(STORE, &quot;set-1&quot;)
+    msg = None
+    if request.method == &quot;POST&quot;:
+        pid = request.form.get(&quot;problem_id&quot;, &quot;&quot;).strip()
+        try:
+            memory_bank.add_problem(pid)
+            msg = f&quot;Added. Set holds {len(memory_bank.members())}.&quot;
+        except SetFull as err:
+            msg = f&quot;Refused: {err}&quot;
+    return render_template(&quot;bank.html&quot;, members=memory_bank.members(),
+                           message=msg)
+</pre><h3>templates/bank.html</h3><pre class="code">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Memory Bank&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Memory Bank: set-1&lt;/h1&gt;
+  {% if message %}&lt;p&gt;&lt;strong&gt;{{ message }}&lt;/strong&gt;&lt;/p&gt;{% endif %}
+  &lt;p&gt;Set holds {{ members|length }}: {{ members|join(&quot;, &quot;) }}&lt;/p&gt;
+  &lt;form method=&quot;post&quot;&gt;
+    &lt;label for=&quot;problem_id&quot;&gt;Problem id to add (for example P11)&lt;/label&gt;
+    &lt;input id=&quot;problem_id&quot; name=&quot;problem_id&quot; required&gt;
+    &lt;button type=&quot;submit&quot;&gt;Add&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre><h3>templates/practice.html</h3><pre class="code">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Practice&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Practice&lt;/h1&gt;
+  {% if message %}&lt;p&gt;&lt;strong&gt;{{ message }}&lt;/strong&gt;&lt;/p&gt;{% endif %}
+  {% if finished %}
+    &lt;p&gt;This session is finished.&lt;/p&gt;
+  {% else %}
+    &lt;form method=&quot;post&quot;&gt;
+      &lt;label for=&quot;answer&quot;&gt;Try {{ try_number }}: {{ problem.prompt }} =&lt;/label&gt;
+      &lt;input id=&quot;answer&quot; name=&quot;answer&quot; required&gt;
+      &lt;button type=&quot;submit&quot;&gt;Check&lt;/button&gt;
+    &lt;/form&gt;
+  {% endif %}
+&lt;/body&gt;
+&lt;/html&gt;
+</pre><h3>templates/report.html</h3><pre class="code">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Report&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Curator report for {{ session_id }}: {{ rep.label }}&lt;/h1&gt;
+  &lt;ul&gt;
+    {% for r in rep.attempts %}
+      &lt;li&gt;try {{ r.try }}: answered {{ r.answer }} -&gt; {{ &quot;correct&quot; if r.correct else &quot;wrong&quot; }}&lt;/li&gt;
+    {% else %}
+      &lt;li&gt;No attempts yet.&lt;/li&gt;
+    {% endfor %}
+  &lt;/ul&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre></template>
+<template id="t-ref-5"><h3>app.py</h3><pre class="code">&quot;&quot;&quot;Station 5: The menu becomes a page. This file replaces the text menu in menu.py.
+
+It is the only file that knows about Flask, requests, or HTML.
+dataman/logic.py and dataman/store.py did not change.
+
+Run:  python -m flask --app app run --debug --host=0.0.0.0
+&quot;&quot;&quot;
+from flask import Flask, render_template, request
+
+from dataman.logic import (MemoryBank, PracticeSession, Problem, SetFull,
+                           curator_report)
+from dataman.store import JsonFileStore
+
+app = Flask(__name__)
+
+STORE = JsonFileStore()     # one store for the whole program, made once
+PROBLEM = Problem(&quot;P1&quot;, &quot;7 x 8&quot;, 56)
+SESSION = &quot;maya-1&quot;
+
+
+@app.route(&quot;/&quot;)
+def home():
+    return render_template(&quot;home.html&quot;)
+
+
+@app.route(&quot;/practice&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def practice():
+    session = PracticeSession(STORE, SESSION, PROBLEM)
+    msg = None
+    if request.method == &quot;POST&quot;:
+        raw = request.form.get(&quot;answer&quot;, &quot;&quot;)
+        try:
+            answer = int(raw)
+        except ValueError:
+            answer = None
+        if session.is_finished():
+            msg = &quot;This session is finished. Choose report.&quot;
+        elif answer is None:
+            msg = &quot;Enter a whole number.&quot;
+        else:
+            out = session.submit(answer)
+            if out.status == &quot;correct&quot;:
+                msg = &quot;Correct.&quot;
+            elif out.status == &quot;retry&quot;:
+                msg = &quot;Not yet. Try again.&quot;
+            else:
+                msg = f&quot;The answer is {out.revealed_answer}.&quot;
+    return render_template(&quot;practice.html&quot;, problem=PROBLEM,
+                           try_number=session.next_try(),
+                           finished=session.is_finished(), message=msg)
+
+
+@app.route(&quot;/report&quot;)
+def report():
+    rep = curator_report(STORE, SESSION, PROBLEM.id)
+    return render_template(&quot;report.html&quot;, session_id=SESSION, rep=rep)
+
+
+@app.route(&quot;/bank&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def bank():
+    memory_bank = MemoryBank(STORE, &quot;set-1&quot;)
+    msg = None
+    if request.method == &quot;POST&quot;:
+        pid = request.form.get(&quot;problem_id&quot;, &quot;&quot;).strip()
+        try:
+            memory_bank.add_problem(pid)
+            msg = f&quot;Added. Set holds {len(memory_bank.members())}.&quot;
+        except SetFull as err:
+            msg = f&quot;Refused: {err}&quot;
+    return render_template(&quot;bank.html&quot;, members=memory_bank.members(),
+                           message=msg)
+</pre><h3>templates/bank.html</h3><pre class="code">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Memory Bank&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Memory Bank: set-1&lt;/h1&gt;
+  {% if message %}&lt;p&gt;&lt;strong&gt;{{ message }}&lt;/strong&gt;&lt;/p&gt;{% endif %}
+  &lt;p&gt;Set holds {{ members|length }}: {{ members|join(&quot;, &quot;) }}&lt;/p&gt;
+  &lt;form method=&quot;post&quot;&gt;
+    &lt;label for=&quot;problem_id&quot;&gt;Problem id to add (for example P11)&lt;/label&gt;
+    &lt;input id=&quot;problem_id&quot; name=&quot;problem_id&quot; required&gt;
+    &lt;button type=&quot;submit&quot;&gt;Add&lt;/button&gt;
+  &lt;/form&gt;
+  &lt;p&gt;&lt;a href=&quot;{{ url_for(&#x27;home&#x27;) }}&quot;&gt;Back to menu&lt;/a&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre><h3>templates/home.html</h3><pre class="code">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;DataMan&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;DataMan&lt;/h1&gt;
+  &lt;ul&gt;
+    &lt;li&gt;&lt;a href=&quot;{{ url_for(&#x27;practice&#x27;) }}&quot;&gt;Practice&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href=&quot;{{ url_for(&#x27;report&#x27;) }}&quot;&gt;Report&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href=&quot;{{ url_for(&#x27;bank&#x27;) }}&quot;&gt;Memory Bank&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre><h3>templates/practice.html</h3><pre class="code">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Practice&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Practice&lt;/h1&gt;
+  {% if message %}&lt;p&gt;&lt;strong&gt;{{ message }}&lt;/strong&gt;&lt;/p&gt;{% endif %}
+  {% if finished %}
+    &lt;p&gt;This session is finished.&lt;/p&gt;
+  {% else %}
+    &lt;form method=&quot;post&quot;&gt;
+      &lt;label for=&quot;answer&quot;&gt;Try {{ try_number }}: {{ problem.prompt }} =&lt;/label&gt;
+      &lt;input id=&quot;answer&quot; name=&quot;answer&quot; required&gt;
+      &lt;button type=&quot;submit&quot;&gt;Check&lt;/button&gt;
+    &lt;/form&gt;
+  {% endif %}
+  &lt;p&gt;&lt;a href=&quot;{{ url_for(&#x27;home&#x27;) }}&quot;&gt;Back to menu&lt;/a&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre><h3>templates/report.html</h3><pre class="code">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Report&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Curator report for {{ session_id }}: {{ rep.label }}&lt;/h1&gt;
+  &lt;ul&gt;
+    {% for r in rep.attempts %}
+      &lt;li&gt;try {{ r.try }}: answered {{ r.answer }} -&gt; {{ &quot;correct&quot; if r.correct else &quot;wrong&quot; }}&lt;/li&gt;
+    {% else %}
+      &lt;li&gt;No attempts yet.&lt;/li&gt;
+    {% endfor %}
+  &lt;/ul&gt;
+  &lt;p&gt;&lt;a href=&quot;{{ url_for(&#x27;home&#x27;) }}&quot;&gt;Back to menu&lt;/a&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre></template>
+<template id="t-ref-6"><h3>app.py</h3><pre class="code">&quot;&quot;&quot;Station 6: The refresh problem. This file replaces the text menu in menu.py.
+
+It is the only file that knows about Flask, requests, or HTML.
+dataman/logic.py and dataman/store.py did not change.
+
+Run:  python -m flask --app app run --debug --host=0.0.0.0
+&quot;&quot;&quot;
+from flask import Flask, flash, redirect, render_template, request, url_for
+
+from dataman.logic import (MemoryBank, PracticeSession, Problem, SetFull,
+                           curator_report)
+from dataman.store import JsonFileStore
+
+app = Flask(__name__)
+app.secret_key = &quot;dev-only-change-me&quot;   # signs flash messages; not a real secret
+
+STORE = JsonFileStore()     # one store for the whole program, made once
+PROBLEM = Problem(&quot;P1&quot;, &quot;7 x 8&quot;, 56)
+SESSION = &quot;maya-1&quot;
+
+
+@app.route(&quot;/&quot;)
+def home():
+    return render_template(&quot;home.html&quot;)
+
+
+@app.route(&quot;/practice&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def practice():
+    session = PracticeSession(STORE, SESSION, PROBLEM)
+    if request.method == &quot;POST&quot;:
+        raw = request.form.get(&quot;answer&quot;, &quot;&quot;)
+        try:
+            answer = int(raw)
+        except ValueError:
+            answer = None
+        if session.is_finished():
+            flash(&quot;This session is finished. Choose report.&quot;)
+        elif answer is None:
+            flash(&quot;Enter a whole number.&quot;)
+        else:
+            out = session.submit(answer)
+            if out.status == &quot;correct&quot;:
+                flash(&quot;Correct.&quot;)
+            elif out.status == &quot;retry&quot;:
+                flash(&quot;Not yet. Try again.&quot;)
+            else:
+                flash(f&quot;The answer is {out.revealed_answer}.&quot;)
+        return redirect(url_for(&quot;practice&quot;))
+    return render_template(&quot;practice.html&quot;, problem=PROBLEM,
+                           try_number=session.next_try(),
+                           finished=session.is_finished())
+
+
+@app.route(&quot;/report&quot;)
+def report():
+    rep = curator_report(STORE, SESSION, PROBLEM.id)
+    return render_template(&quot;report.html&quot;, session_id=SESSION, rep=rep)
+
+
+@app.route(&quot;/bank&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def bank():
+    memory_bank = MemoryBank(STORE, &quot;set-1&quot;)
+    if request.method == &quot;POST&quot;:
+        pid = request.form.get(&quot;problem_id&quot;, &quot;&quot;).strip()
+        try:
+            memory_bank.add_problem(pid)
+            flash(f&quot;Added. Set holds {len(memory_bank.members())}.&quot;)
+        except SetFull as err:
+            flash(f&quot;Refused: {err}&quot;)
+        return redirect(url_for(&quot;bank&quot;))
+    return render_template(&quot;bank.html&quot;, members=memory_bank.members())
+</pre><h3>templates/bank.html</h3><pre class="code">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Memory Bank&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Memory Bank: set-1&lt;/h1&gt;
+  {% for message in get_flashed_messages() %}
+    &lt;p&gt;&lt;strong&gt;{{ message }}&lt;/strong&gt;&lt;/p&gt;
+  {% endfor %}
+  &lt;p&gt;Set holds {{ members|length }}: {{ members|join(&quot;, &quot;) }}&lt;/p&gt;
+  &lt;form method=&quot;post&quot;&gt;
+    &lt;label for=&quot;problem_id&quot;&gt;Problem id to add (for example P11)&lt;/label&gt;
+    &lt;input id=&quot;problem_id&quot; name=&quot;problem_id&quot; required&gt;
+    &lt;button type=&quot;submit&quot;&gt;Add&lt;/button&gt;
+  &lt;/form&gt;
+  &lt;p&gt;&lt;a href=&quot;{{ url_for(&#x27;home&#x27;) }}&quot;&gt;Back to menu&lt;/a&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre><h3>templates/home.html</h3><pre class="code">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;DataMan&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;DataMan&lt;/h1&gt;
+  &lt;ul&gt;
+    &lt;li&gt;&lt;a href=&quot;{{ url_for(&#x27;practice&#x27;) }}&quot;&gt;Practice&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href=&quot;{{ url_for(&#x27;report&#x27;) }}&quot;&gt;Report&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href=&quot;{{ url_for(&#x27;bank&#x27;) }}&quot;&gt;Memory Bank&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre><h3>templates/practice.html</h3><pre class="code">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Practice&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Practice&lt;/h1&gt;
+  {% for message in get_flashed_messages() %}
+    &lt;p&gt;&lt;strong&gt;{{ message }}&lt;/strong&gt;&lt;/p&gt;
+  {% endfor %}
+  {% if finished %}
+    &lt;p&gt;This session is finished.&lt;/p&gt;
+  {% else %}
+    &lt;form method=&quot;post&quot;&gt;
+      &lt;label for=&quot;answer&quot;&gt;Try {{ try_number }}: {{ problem.prompt }} =&lt;/label&gt;
+      &lt;input id=&quot;answer&quot; name=&quot;answer&quot; required&gt;
+      &lt;button type=&quot;submit&quot;&gt;Check&lt;/button&gt;
+    &lt;/form&gt;
+  {% endif %}
+  &lt;p&gt;&lt;a href=&quot;{{ url_for(&#x27;home&#x27;) }}&quot;&gt;Back to menu&lt;/a&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre><h3>templates/report.html</h3><pre class="code">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Report&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Curator report for {{ session_id }}: {{ rep.label }}&lt;/h1&gt;
+  &lt;ul&gt;
+    {% for r in rep.attempts %}
+      &lt;li&gt;try {{ r.try }}: answered {{ r.answer }} -&gt; {{ &quot;correct&quot; if r.correct else &quot;wrong&quot; }}&lt;/li&gt;
+    {% else %}
+      &lt;li&gt;No attempts yet.&lt;/li&gt;
+    {% endfor %}
+  &lt;/ul&gt;
+  &lt;p&gt;&lt;a href=&quot;{{ url_for(&#x27;home&#x27;) }}&quot;&gt;Back to menu&lt;/a&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre></template>
+<script>
+const items=[{"id": "launch", "title": "Module 5A launch page", "src": "cts-285_SOURCE/interstitial-5a/final-build/01-module-5a-launch.html"}, {"id": "index", "title": "Briefing", "src": "cts-285-course-simulations/m5a/index.html"}, {"id": "station-1", "title": "Station 1: Hello, route", "src": "cts-285-course-simulations/m5a/station-1.html"}, {"id": "station-2", "title": "Station 2: Report", "src": "cts-285-course-simulations/m5a/station-2.html"}, {"id": "station-3", "title": "Station 3: Practice", "src": "cts-285-course-simulations/m5a/station-3.html"}, {"id": "station-4", "title": "Station 4: Memory Bank", "src": "cts-285-course-simulations/m5a/station-4.html"}, {"id": "station-5", "title": "Station 5: The menu becomes a page", "src": "cts-285-course-simulations/m5a/station-5.html"}, {"id": "station-6", "title": "Station 6: The refresh problem", "src": "cts-285-course-simulations/m5a/station-6.html"}, {"id": "debrief", "title": "Debrief", "src": "cts-285-course-simulations/m5a/debrief.html"}, {"id": "script", "title": "Class script", "src": "cts-285_SOURCE/interstitial-5a/instructor-guides/5a-class-script.md"}, {"id": "record", "title": "Architecture record", "src": "cts-285_SOURCE/interstitial-5a/M5A-ARCHITECTURE.md"}, {"id": "ref-1", "title": "Station 1 reference", "src": "cts-285-course-simulations/m5a/reference/station-1"}, {"id": "ref-2", "title": "Station 2 reference", "src": "cts-285-course-simulations/m5a/reference/station-2"}, {"id": "ref-3", "title": "Station 3 reference", "src": "cts-285-course-simulations/m5a/reference/station-3"}, {"id": "ref-4", "title": "Station 4 reference", "src": "cts-285-course-simulations/m5a/reference/station-4"}, {"id": "ref-5", "title": "Station 5 reference", "src": "cts-285-course-simulations/m5a/reference/station-5"}, {"id": "ref-6", "title": "Station 6 reference", "src": "cts-285-course-simulations/m5a/reference/station-6"}];
+const KEY='m5a-binder:';
+let at=0;
+function store(k,v){try{if(v===undefined)return localStorage.getItem(KEY+k);localStorage.setItem(KEY+k,v)}catch(e){return null}}
+function show(i){
+  at=Math.max(0,Math.min(items.length-1,i));const it=items[at];
+  document.getElementById('view').replaceChildren(document.getElementById('t-'+it.id).content.cloneNode(true));
+  document.getElementById('title').textContent=it.title;
+  document.getElementById('src').textContent=it.src;
+  document.getElementById('note').value=store('note:'+it.id)||'';
+  document.getElementById('flag').checked=store('flag:'+it.id)==='1';
+  document.querySelectorAll('nav a').forEach((a,j)=>a.classList.toggle('on',j===at));
+  history.replaceState(null,'','#'+it.id);
+}
+function marks(){document.querySelectorAll('nav a').forEach((a,j)=>a.classList.toggle('flag',store('flag:'+items[j].id)==='1'))}
+document.querySelectorAll('nav a').forEach((a,j)=>a.addEventListener('click',e=>{e.preventDefault();show(j)}));
+document.getElementById('prev').onclick=()=>show(at-1);
+document.getElementById('next').onclick=()=>show(at+1);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;if(e.key==='ArrowLeft')show(at-1);if(e.key==='ArrowRight')show(at+1)});
+document.getElementById('note').oninput=e=>store('note:'+items[at].id,e.target.value);
+document.getElementById('flag').onchange=e=>{store('flag:'+items[at].id,e.target.checked?'1':'0');marks()};
+document.getElementById('findings').onclick=()=>{
+  const lines=['# Module 5A binder findings','','Build b241605d3492',''];
+  items.forEach(it=>{const n=store('note:'+it.id)||'',f=store('flag:'+it.id)==='1';
+    if(n||f)lines.push('## '+it.title+(f?' (flagged)':''),'','`'+it.src+'`','',n||'_No note._','')});
+  document.getElementById('out').value=lines.length>4?lines.join('\n'):'No notes or flags yet.';
+  document.getElementById('dlg').showModal()};
+document.getElementById('copy').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('out').value);
+document.getElementById('close').onclick=()=>document.getElementById('dlg').close();
+window.addEventListener('message',e=>{const id=e.data&&e.data.m5aPage;const i=items.findIndex(it=>it.id===id);if(i>=0)show(i)});
+marks();show(Math.max(0,items.findIndex(it=>it.id===location.hash.slice(1))));
+</script></body></html>
